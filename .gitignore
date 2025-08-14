@@ -63,3 +63,6 @@ gdextension_api/
 # GDExtension build files
 *.os
 *.dblite
+
+# Symlinks
+symlink/
