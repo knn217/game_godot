@@ -1,10 +1,11 @@
 #include <godot_cpp/classes/engine.hpp>
 
+#include "utils/utils.h"
 #include "app.h"
 
 App::App()
 {
-    
+    Utils::create_child_node(this, mGui, "Gui");
 }
 
 void App::_ready()

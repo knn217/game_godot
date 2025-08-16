@@ -1,7 +1,8 @@
 #pragma once
 
-#include <godot_cpp/classes/canvas_layer.hpp>
 #include <godot_cpp/classes/node.hpp>
+
+#include "ui/gui.h"
 
 class App : public godot::Node
 {
@@ -18,8 +19,7 @@ protected:
         // signal_binding<App, event::signal_example>::add<double>();
     }
 private:
-    double m_signal_timer{ 0.0 };
-    godot::CanvasLayer* m_canvas_layer{ nullptr };
-    // AppDialog* m_App_dialog{ nullptr };
+    double mSignalTimer{ 0.0 };
+    GUI::Gui* mGui{ nullptr };
     // Level* m_active_level{ nullptr };
 };
