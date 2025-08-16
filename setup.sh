@@ -12,5 +12,5 @@ cd $ScriptDir
 scons platform=linux -j4
 
 #  Create symlink from the GDExtension binary to the godot project
-mkdir $ScriptDir/godot_project/symlink/
-ln -s $ScriptDir/bin/* $ScriptDir/godot_project/symlink/
+mkdir -p $ScriptDir/godot_project/symlink/
+ln -sf $ScriptDir/bin/* $ScriptDir/godot_project/symlink/
