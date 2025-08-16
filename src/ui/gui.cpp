@@ -1,10 +1,15 @@
 #include <godot_cpp/classes/canvas_layer.hpp>
 #include <godot_cpp/classes/control.hpp>
 
+#include "utils/utils.h"
 #include "ui/gui.h"
 
-namespace GUI
-{
+namespace GUI{
+    Gui::Gui()
+    {
+        Utils::create_child_node(this, mGuiDebug, "Debug");
+    }
+
     void Gui::_ready()
     {
         // if (engine::editor_active())

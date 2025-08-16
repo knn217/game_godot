@@ -6,6 +6,7 @@
 
 #include "app/app.h"
 #include "ui/gui.h"
+#include "ui/gui_debug.h"
 
 using namespace godot;
 
@@ -16,6 +17,7 @@ void initialize_example_module(ModuleInitializationLevel p_level) {
 
     ClassDB::register_class<App>();
     ClassDB::register_class<GUI::Gui>();
+    ClassDB::register_class<GUI::GuiDebug>();
 }
 
 void uninitialize_example_module(ModuleInitializationLevel p_level) {
