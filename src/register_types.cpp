@@ -1,10 +1,11 @@
 #include "register_types.h"
 
-#include "app/app.h"
-
 #include <gdextension_interface.h>
 #include <godot_cpp/core/defs.hpp>
 #include <godot_cpp/godot.hpp>
+
+#include "app/app.h"
+#include "ui/gui.h"
 
 using namespace godot;
 
@@ -14,6 +15,7 @@ void initialize_example_module(ModuleInitializationLevel p_level) {
     }
 
     ClassDB::register_class<App>();
+    ClassDB::register_class<GUI::Gui>();
 }
 
 void uninitialize_example_module(ModuleInitializationLevel p_level) {

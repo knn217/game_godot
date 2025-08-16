@@ -1,11 +1,11 @@
 #include <godot_cpp/classes/canvas_layer.hpp>
 #include <godot_cpp/classes/control.hpp>
 
-#include "ui/main_dialog.h"
+#include "ui/gui.h"
 
 namespace GUI
 {
-    void MainDialog::_ready()
+    void Gui::_ready()
     {
         // if (engine::editor_active())
         //     return;
@@ -22,7 +22,7 @@ namespace GUI
         // game_console->set_context(m_console_label);
     }
 
-    void MainDialog::_notification(int notification)
+    void Gui::_notification(int notification)
     {
         // switch (notification)
         // {
