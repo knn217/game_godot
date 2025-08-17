@@ -6,6 +6,7 @@
 App::App()
 {
     Utils::create_child_node(this, mGui, "Gui");
+    // Utils::create_child_node(mGui, mGui->mGuiDebug, "Gui");
 }
 
 void App::_ready()
