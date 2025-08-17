@@ -11,6 +11,7 @@ public:
     App();
     ~App() = default;
     void _ready() override;
+    void _enter_tree() override;
     void _physics_process(double delta) override;
 protected:
     void apply_default_settings();

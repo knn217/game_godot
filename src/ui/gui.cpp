@@ -7,7 +7,7 @@
 namespace GUI{
     Gui::Gui()
     {
-        Utils::create_child_node(this, mGuiDebug, "Debug");
+        
     }
 
     void Gui::_ready()
@@ -25,6 +25,11 @@ namespace GUI{
         // m_console_label = gdcast<godot::RichTextLabel>(label);
 
         // game_console->set_context(m_console_label);
+    }
+
+    void Gui::_enter_tree()
+    {
+        Utils::create_child_node(this, mGuiDebug, "Debug");
     }
 
     void Gui::_notification(int notification)

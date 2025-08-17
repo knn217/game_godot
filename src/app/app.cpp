@@ -1,17 +1,25 @@
 #include <godot_cpp/classes/engine.hpp>
+#include <godot_cpp/variant/utility_functions.hpp>
 
 #include "utils/utils.h"
 #include "app.h"
 
 App::App()
 {
-    Utils::create_child_node(this, mGui, "Gui");
-    // Utils::create_child_node(mGui, mGui->mGuiDebug, "Gui");
+    
 }
 
 void App::_ready()
 {
     this->apply_default_settings();
+}
+
+void App::_enter_tree()
+{
+    // Set name
+    this->set_name("App");
+    // Create child nodes recusively, they will also be own by App
+    Utils::create_child_node(this, mGui, "Gui");
 }
 
 void App::_physics_process(double delta)

@@ -4,11 +4,17 @@
 namespace GUI{
     GuiDebug::GuiDebug()
     {
-        Utils::create_child_node(this, mDebugStr, "DebugStr");
+        
     }
 
     void GuiDebug::_ready()
     {
         
     }
+
+    void GuiDebug::_enter_tree()
+    {
+        Utils::create_child_node(this, mDebugStr, "DebugStr");
+    }
+
 }

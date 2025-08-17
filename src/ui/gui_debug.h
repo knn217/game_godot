@@ -11,6 +11,7 @@ namespace GUI{
         GuiDebug();
         ~GuiDebug() = default;
         void _ready() override;
+        void _enter_tree() override;
         static void _bind_methods(){}
     private:
         godot::Label *mDebugStr{nullptr};

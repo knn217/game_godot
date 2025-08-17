@@ -12,6 +12,7 @@ namespace GUI{
         Gui();
         ~Gui() = default;
         void _ready() override;
+        void _enter_tree() override;
         void _notification(int notification);
         static void _bind_methods(){}
     private:
