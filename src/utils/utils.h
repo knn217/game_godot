@@ -18,8 +18,8 @@ namespace Utils{
         child_ptr->set_name(child_name);
         parent_ptr->add_child(child_ptr);
         child_ptr->set_owner(parent_ptr);
-        godot::UtilityFunctions::print("parent: ", parent_ptr, "; parent_name: ", parent_ptr->get_name());
-        godot::UtilityFunctions::print("child: ", child_ptr, "; child_name: ", child_name);
+        godot::UtilityFunctions::print("child_name: ", child_name, "; child: ", child_ptr);
+        godot::UtilityFunctions::print("parent_name: ", parent_ptr->get_name(), "; parent: ", parent_ptr);
         return true;
     }
 } // End of namespace Utils
