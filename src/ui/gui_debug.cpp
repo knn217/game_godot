@@ -2,11 +2,6 @@
 #include "gui_debug.h"
 
 namespace GUI{
-    GuiDebug::GuiDebug()
-    {
-        
-    }
-
     void GuiDebug::_ready()
     {
         

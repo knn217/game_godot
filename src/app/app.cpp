@@ -5,11 +5,6 @@
 #include "utils/utils.h"
 #include "app.h"
 
-App::App()
-{
-    
-}
-
 void App::_ready()
 {
     this->apply_default_settings();
@@ -25,14 +20,7 @@ void App::_enter_tree()
 
 void App::_physics_process(double delta)
 {
-    // if (engine::editor_active())
-    //     return;
-    // m_signal_timer += delta;
-    // if (m_signal_timer > 1.0)
-    // {
-    //     this->emit_signal(event::signal_example, delta);
-    //     m_signal_timer -= 1.0;
-    // }
+    
 }
 
 void App::apply_default_settings()
@@ -42,8 +30,4 @@ void App::apply_default_settings()
     // disable vsync
     display_server->window_set_vsync_mode(godot::DisplayServer::VSYNC_DISABLED, 0);
     engine->set_max_fps(60);
-
-    // input::use_accumulated_inputs(false);
-    // if (not engine::editor_active())
-    //     engine::root_window()->set_size({ 1920, 1080 });
 }
