@@ -14,9 +14,11 @@ void initialize_example_module(ModuleInitializationLevel p_level) {
         return;
     }
 
+    // Normal classes call their methods in both editor and runtime
     ClassDB::register_class<App>();
-    ClassDB::register_class<GUI::Gui>();
-    ClassDB::register_class<GUI::GuiDebug>();
+    // Runtime classes call their methods only in runtime
+    ClassDB::register_runtime_class<GUI::Gui>();
+    ClassDB::register_runtime_class<GUI::GuiDebug>();
 }
 
 void uninitialize_example_module(ModuleInitializationLevel p_level) {
