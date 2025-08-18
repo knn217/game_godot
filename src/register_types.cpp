@@ -6,7 +6,6 @@
 
 #include "app/app.h"
 #include "ui/gui.h"
-#include "ui/gui_debug.h"
 
 using namespace godot;
 
