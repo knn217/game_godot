@@ -19,7 +19,7 @@ namespace GUI{
 
     void GuiDebug::_enter_tree()
     {
-        Utils::create_child_node(this, mDebugStr, "DebugStr");
+        Utils::create_child_node_runtime(this, mDebugStr, "DebugStr");
     }
 
 }

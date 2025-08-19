@@ -12,7 +12,7 @@ namespace GUI{
 
     void Gui::_enter_tree()
     {
-        Utils::create_child_node(this, mGuiDebug, "Debug");
+        Utils::create_child_node_runtime(this, mGuiDebug, "Debug");
     }
 
     void Gui::_notification(int notification)

@@ -8,14 +8,14 @@
 
 namespace Utils{
     template <typename T>
-    bool create_child_node(godot::Node* const parent_ptr, T* &child_ptr, std::string name)
+    bool create_child_node_runtime(godot::Node* const parent_ptr, T* &child_ptr, std::string name)
     {
         /* The owner of a node will save it to a .tscn file,
         if not passed, we will use parent's owner */
 
-        // [1] Check if parent is null, or child already existed
+        // [1] Check if in editor, parent is null, or child already existed
         godot::Engine* engine{ godot::Engine::get_singleton() };
-        if ((!parent_ptr) || child_ptr){
+        if (engine->is_editor_hint() || (!parent_ptr) || child_ptr){
             return false;
         }
 
@@ -25,18 +25,12 @@ namespace Utils{
         child_ptr->set_name(child_name);
         parent_ptr->add_child(child_ptr);
 
-        // [3] End if runtime
-        if (!engine->is_editor_hint()){
-            godot::UtilityFunctions::print("child_name: ", child_name, "; child: ", child_ptr);
-            godot::UtilityFunctions::print("parent_name: ", parent_ptr->get_name());
-            return true;
-        }
-
-        // [4] Set owner (only in editor for saving to .tscn)
-        godot::Node *owner_ptr = parent_ptr->get_tree()->get_edited_scene_root();
+        // [3] Set owner (only in editor for saving to .tscn)
+        // godot::Node *owner_ptr = parent_ptr->get_tree()->get_edited_scene_root();
+        godot::Node *owner_ptr = parent_ptr->get_tree()->get_current_scene();
         child_ptr->set_owner(owner_ptr);
-        godot::UtilityFunctions::print("child_name: ", child_name, "; child: ", child_ptr, "; owner: ", owner_ptr->get_name());
-        godot::UtilityFunctions::print("parent_name: ", parent_ptr->get_name());
+        godot::UtilityFunctions::print("child_name: ", child_name, "; child: ", child_ptr);
+        godot::UtilityFunctions::print("parent_name: ", parent_ptr->get_name(), "; owner: ", owner_ptr->get_name());
 
         return true;
     }

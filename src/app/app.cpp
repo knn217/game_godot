@@ -15,7 +15,7 @@ void App::_enter_tree()
     // Set name
     this->set_name("App");
     // Create child nodes recusively, they will also be own by App
-    Utils::create_child_node(this, mGui, "Gui");
+    Utils::create_child_node_runtime(this, mGui, "Gui");
 }
 
 void App::_physics_process(double delta)
