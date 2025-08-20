@@ -1,6 +1,6 @@
 #include <godot_cpp/classes/button.hpp>
 
-#include "ui/define.h"
+#include "gui/define.h"
 #include "utils/utils.h"
 #include "gui_start.h"
 

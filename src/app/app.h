@@ -2,7 +2,7 @@
 
 #include <godot_cpp/classes/node.hpp>
 
-#include "ui/gui.h"
+#include "gui/gui.h"
 
 class App : public godot::Node
 {

@@ -2,7 +2,7 @@
 #include <godot_cpp/classes/control.hpp>
 
 #include "utils/utils.h"
-#include "ui/gui.h"
+#include "gui/gui.h"
 
 namespace GUI{
     void Gui::_ready()
