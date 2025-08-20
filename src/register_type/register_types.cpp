@@ -5,7 +5,6 @@
 #include <godot_cpp/godot.hpp>
 
 #include "app/app.h"
-#include "ui/gui.h"
 
 using namespace godot;
 

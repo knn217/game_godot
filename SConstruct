@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+import fnmatch
 import os
 import sys
 
@@ -12,9 +13,16 @@ env = SConscript("dependencies/godot-cpp/SConstruct")
 # - CPPDEFINES are for pre-processor defines
 # - LINKFLAGS are for linking flags
 
-# tweak this if you want to use different folders, or more folders, to store your source code in.
+# Glob cpp files recursively
 env.Append(CPPPATH=["src/"])
-sources = Glob("src/*.cpp") + Glob("src/**/*.cpp")
+sources = []
+for root, dirnames, filenames in os.walk('src/'):
+  for filename in fnmatch.filter(filenames, '*.cpp'):
+    path = os.path.join(root, filename)
+    print(path)
+    sources.append(Glob(path))
+# sources = Glob("src/*.cpp") + Glob("src/**/*.cpp") + Glob("src/**/**/*.cpp")
+print("sources: ", sources)
 
 if env["platform"] == "macos":
     library = env.SharedLibrary(

@@ -2,7 +2,7 @@
 
 #include <godot_cpp/classes/canvas_layer.hpp>
 
-#include "gui_debug.h"
+#include "debug/gui_debug.h"
 
 namespace GUI{
 class Gui : public godot::CanvasLayer
