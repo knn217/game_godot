@@ -18,6 +18,7 @@ void initialize_example_module(ModuleInitializationLevel p_level) {
     ClassDB::register_runtime_class<App>();
     ClassDB::register_runtime_class<GUI::Gui>();
     ClassDB::register_runtime_class<GUI::GuiDebug>();
+    ClassDB::register_runtime_class<GUI::GuiStart>();
 }
 
 void uninitialize_example_module(ModuleInitializationLevel p_level) {

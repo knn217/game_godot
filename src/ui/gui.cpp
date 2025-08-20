@@ -13,6 +13,7 @@ namespace GUI{
     void Gui::_enter_tree()
     {
         Utils::create_child_node_runtime(this, mGuiDebug, "Debug");
+        Utils::create_child_node_runtime(this, mGuiStart, "Start");
         // this->mGuiDebug->hide();
     }
 

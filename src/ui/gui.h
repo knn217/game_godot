@@ -3,6 +3,7 @@
 #include <godot_cpp/classes/canvas_layer.hpp>
 
 #include "debug/gui_debug.h"
+#include "start/gui_start.h"
 
 namespace GUI{
 class Gui : public godot::CanvasLayer
@@ -17,5 +18,6 @@ public:
     static void _bind_methods(){}
 private:
     GuiDebug *mGuiDebug{nullptr};
+    GuiStart *mGuiStart{nullptr};
 };
 }
