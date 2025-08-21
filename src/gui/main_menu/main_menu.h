@@ -18,8 +18,8 @@ public:
     void _switch_menu(godot::String screen_name);
     static void _bind_methods(){}
 private:
-    godot::ButtonGroup      *mButtons{nullptr};
-    godot::CenterContainer  *mCenterContainer{nullptr};
-    godot::VBoxContainer    *mVBoxContainer{nullptr};
+    void _load_start();
+    void _unload_menu();
+    godot::Node *mParentMenu{nullptr}; // For fast unloading of all its children
 };
 }
