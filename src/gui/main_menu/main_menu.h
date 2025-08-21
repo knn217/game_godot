@@ -6,15 +6,16 @@
 #include <godot_cpp/classes/v_box_container.hpp>
 
 namespace GUI{
-class GuiStart : public godot::Control
+class MainMenu : public godot::Control
 {
-    GDCLASS(GuiStart, godot::Control);
+    GDCLASS(MainMenu, godot::Control);
 public:
-    GuiStart(){};
-    ~GuiStart(){};
+    MainMenu(){};
+    ~MainMenu(){};
     void _ready() override;
     void _process(double p_delta) override;
     void _enter_tree() override;
+    void _switch_menu(godot::String screen_name);
     static void _bind_methods(){}
 private:
     godot::ButtonGroup      *mButtons{nullptr};

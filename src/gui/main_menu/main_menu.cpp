@@ -2,20 +2,20 @@
 
 #include "utils/utils.h"
 #include "gui/define.h"
-#include "gui_start.h"
+#include "main_menu.h"
 
 namespace GUI{
-    void GuiStart::_ready()
+    void MainMenu::_ready()
     {
         
     }
 
-    void GuiStart::_process(double p_delta)
+    void MainMenu::_process(double p_delta)
     {
         
     }
 
-    void GuiStart::_enter_tree()
+    void MainMenu::_enter_tree()
     {
         Utils::create_child_node_runtime(this, mCenterContainer, "CenterContainer");
         Utils::create_child_node_runtime(mCenterContainer, mVBoxContainer, "VBoxContainer");
@@ -29,9 +29,14 @@ namespace GUI{
             Utils::create_child_node_runtime(mVBoxContainer, temp_button_ptr, button_name);
             temp_button_ptr->set_text(godot::String(button_name.c_str()));
             temp_button_ptr->set_button_group(this->mButtons);
-            // Send signal to Master Gui, which is GuiStart's parent
-            temp_button_ptr->connect("pressed", godot::Callable(this->get_parent(), "emit_signal").bind(GUI_SWITCH_SIGNAL, temp_button_ptr->get_name()));
+            // Send signal to Master Gui, which is MainMenu's parent
+            temp_button_ptr->connect("pressed", callable_mp(this, &MainMenu::_switch_menu).bind(temp_button_ptr->get_name()));
         }
+    }
+
+    void MainMenu::_switch_menu(godot::String screen_name)
+    {
+        godot::UtilityFunctions::print("Switching to: ", screen_name);
     }
 
 }

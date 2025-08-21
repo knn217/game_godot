@@ -4,7 +4,7 @@
 
 #include "gui/define.h"
 #include "gui/debug/gui_debug.h"
-#include "gui/start/gui_start.h"
+#include "gui/main_menu/main_menu.h"
 
 namespace GUI{
 class Gui : public godot::CanvasLayer
@@ -16,14 +16,9 @@ public:
     void _ready() override;
     void _enter_tree() override;
     void _notification(int notification);
-    void _switch_screen(godot::String screen_name);
-    static void _bind_methods(){
-        ADD_SIGNAL(godot::MethodInfo(GUI_SWITCH_SIGNAL,
-            godot::PropertyInfo(godot::Variant::STRING, "arg0")
-        ));
-    }
+    static void _bind_methods(){}
 private:
     GuiDebug *mGuiDebug{nullptr};
-    GuiStart *mGuiStart{nullptr};
+    MainMenu *mGuiStart{nullptr};
 };
 }
