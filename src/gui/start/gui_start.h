@@ -15,7 +15,6 @@ public:
     void _ready() override;
     void _process(double p_delta) override;
     void _enter_tree() override;
-    void _on_button_pressed(godot::String button_name);
     static void _bind_methods(){}
 private:
     godot::ButtonGroup      *mButtons{nullptr};

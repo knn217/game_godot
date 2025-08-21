@@ -1,7 +1,7 @@
 #include <godot_cpp/classes/button.hpp>
 
-#include "gui/define.h"
 #include "utils/utils.h"
+#include "gui/define.h"
 #include "gui_start.h"
 
 namespace GUI{
@@ -29,13 +29,9 @@ namespace GUI{
             Utils::create_child_node_runtime(mVBoxContainer, temp_button_ptr, button_name);
             temp_button_ptr->set_text(godot::String(button_name.c_str()));
             temp_button_ptr->set_button_group(this->mButtons);
-            temp_button_ptr->connect("pressed", callable_mp(this, &GuiStart::_on_button_pressed).bind(temp_button_ptr->get_name()));
+            // Send signal to Master Gui, which is GuiStart's parent
+            temp_button_ptr->connect("pressed", godot::Callable(this->get_parent(), "emit_signal").bind(GUI_SWITCH_SIGNAL, temp_button_ptr->get_name()));
         }
-    }
-
-    void GuiStart::_on_button_pressed(godot::String button_name)
-    {
-        godot::UtilityFunctions::print("Pressed: ", button_name);
     }
 
 }
