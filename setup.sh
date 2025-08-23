@@ -3,9 +3,23 @@
 ScriptDir=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 
 main(){
+    cf="Debug"
+    build "$ScriptDir/dependencies/sdl3" $cf -DSDL_STATIC=ON -DSDL_SHARED=OFF # Build SDL3 as static lib
     gd_dump
     gd_build
     gd_link
+}
+
+build(){
+    local folder=$1
+    local config=$2
+
+    cd "$folder"
+    mkdir -p "build/$config"
+    echo "Building $folder ..."
+    cmake -S . -B "./build/$config" -DCMAKE_BUILD_TYPE=$config $@
+    cmake --build "./build/$config" --config $config || exit $?
+    echo "Finished building $folder"
 }
 
 gd_dump(){
