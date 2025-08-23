@@ -4,7 +4,11 @@ ScriptDir=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 
 main(){
     cf="Debug"
-    build "$ScriptDir/dependencies/sdl3" $cf -DSDL_STATIC=ON -DSDL_SHARED=OFF # Build SDL3 as static lib
+     # Build SDL3 as static lib
+    build "$ScriptDir/dependencies/sdl3" $cf \
+        -DSDL_STATIC=ON \
+        -DSDL_SHARED=OFF \
+        -DCMAKE_POSITION_INDEPENDENT_CODE=ON
     gd_dump
     gd_build
     gd_link

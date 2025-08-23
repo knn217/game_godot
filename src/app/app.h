@@ -3,6 +3,7 @@
 #include <godot_cpp/classes/node.hpp>
 
 #include "gui/gui.h"
+#include "input/input.h"
 
 class App : public godot::Node
 {
@@ -22,5 +23,6 @@ protected:
 private:
     double mSignalTimer{ 0.0 };
     GUI::Gui* mGui{ nullptr };
+    InputReader mInputReader;
     // Level* m_active_level{ nullptr };
 };

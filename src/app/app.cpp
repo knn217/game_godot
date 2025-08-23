@@ -8,6 +8,7 @@
 void App::_ready()
 {
     this->apply_default_settings();
+    bool result = this->mInputReader.init();
 }
 
 void App::_enter_tree()

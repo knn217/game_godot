@@ -14,7 +14,6 @@ env = SConscript("dependencies/godot-cpp/SConstruct")
 # - LINKFLAGS are for linking flags
 
 # Glob cpp files recursively
-env.Append(CPPPATH=["src/"])
 sources = []
 for root, dirnames, filenames in os.walk('src/'):
   for filename in fnmatch.filter(filenames, '*.cpp'):
@@ -23,6 +22,20 @@ for root, dirnames, filenames in os.walk('src/'):
     sources.append(Glob(path))
 # sources = Glob("src/*.cpp") + Glob("src/**/*.cpp") + Glob("src/**/**/*.cpp")
 print("sources: ", sources)
+
+# Include paths
+INCLUDE = [
+    "src/",
+    "dependencies/sdl3/include/"]
+LIBS=[
+    "SDL3"]
+LIBPATH=[
+    "dependencies/sdl3/build/Debug/"]
+
+env.Append(
+    CPPPATH=INCLUDE,
+    LIBS=LIBS,
+    LIBPATH=LIBPATH)
 
 if env["platform"] == "macos":
     library = env.SharedLibrary(
