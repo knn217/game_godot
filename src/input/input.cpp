@@ -20,12 +20,49 @@ bool InputReader::init(){
 
     // [3] Setup input window
     SDL_PropertiesID props = SDL_CreateProperties();
-    SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_FOCUSABLE_BOOLEAN, false);
+    SDL_SetStringProperty(props, SDL_PROP_WINDOW_CREATE_TITLE_STRING, "Utilities");
+    // SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_X_NUMBER, 0);
+    // SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_Y_NUMBER, 0);
+    // SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_WIDTH_NUMBER, 20);
+    // SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_HEIGHT_NUMBER, 20);
+    SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_FOCUSABLE_BOOLEAN, true);
     SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_MOUSE_GRABBED_BOOLEAN, false);
-    SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_BORDERLESS_BOOLEAN, true);
-    SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_VULKAN_BOOLEAN, true);
-    SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_UTILITY_BOOLEAN, true); // Utility windows are hidden in the taskbar
+    // SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_BORDERLESS_BOOLEAN, true);
+    // SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_UTILITY_BOOLEAN, true); // Utility windows are hidden in the taskbar
     this->mUtilityWindow = SDL_CreateWindowWithProperties(props);
+    // SDL_SetWindowPosition(this->mUtilityWindow, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+    // SDL_ShowWindow(this->mUtilityWindow);
     printf("Created Utility SDL window: (%p)\n", this->mUtilityWindow);
     return true;
+}
+
+void InputReader::update(){
+    SDL_Event event;
+    int kb_count;
+    std::string str;
+    while (SDL_PollEvent(&event)){
+        switch (event.type)
+        {
+        case SDL_EVENT_KEY_DOWN:
+            // keyPress(event.key.which, event.key.key);
+            SDL_GetKeyboards(&kb_count);
+            str = "\nkey:"   + std::string(SDL_GetKeyName(event.key.key))
+                + "\nwhich:" + std::to_string(event.key.which)
+                + "\ncount:" + std::to_string(kb_count)
+                + "\nPRESSED=================";
+            std::cout << str;
+            break;
+        case SDL_EVENT_KEY_UP:
+            // keyRelease(event.key.which, event.key.key);
+            SDL_GetKeyboards(&kb_count);
+            str = "\nkey:"   + std::string(SDL_GetKeyName(event.key.key))
+                + "\nwhich:" + std::to_string(event.key.which)
+                + "\ncount:" + std::to_string(kb_count)
+                + "\nRELEASED=================";
+            std::cout << str;
+            break;
+        default:
+            break;
+        }
+    }
 }
