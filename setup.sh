@@ -3,6 +3,7 @@
 ScriptDir=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 
 main(){
+    submodule
     cf="Debug"
      # Build SDL3 as static lib
     build "$ScriptDir/dependencies/sdl3" $cf \
@@ -12,6 +13,11 @@ main(){
     gd_dump
     gd_build
     gd_link
+}
+
+submodule(){
+    cd $ScriptDir
+    git submodule update --init --recursive
 }
 
 build(){
