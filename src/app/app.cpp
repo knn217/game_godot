@@ -28,7 +28,8 @@ void App::apply_default_settings()
 {
     godot::DisplayServer* display_server{ godot::DisplayServer::get_singleton() };
     godot::Engine* engine{ godot::Engine::get_singleton() };
-    // disable vsync
-    display_server->window_set_vsync_mode(godot::DisplayServer::VSYNC_DISABLED, 0);
+
+    display_server->window_set_flag(godot::DisplayServer::WindowFlags::WINDOW_FLAG_NO_FOCUS, true); // No-focus window will ignore all input, except mouse clicks
+    display_server->window_set_vsync_mode(godot::DisplayServer::VSYNC_DISABLED, 0); // disable vsync
     engine->set_max_fps(30);
 }
