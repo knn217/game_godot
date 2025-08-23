@@ -2,3 +2,6 @@
 	path = dependencies/godot-cpp
 	url = https://github.com/godotengine/godot-cpp
 	branch = 4.4
+[submodule "dependencies/sdl3"]
+	path = dependencies/sdl3
+	url = https://github.com/libsdl-org/SDL.git
