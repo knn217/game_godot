@@ -27,15 +27,24 @@ print("sources: ", sources)
 INCLUDE = [
     "src/",
     "dependencies/sdl3/include/"]
-LIBS=[
+LIBS_WINDOWS=[
+    "user32",
+    "winmm",
+    "advapi32",
+    "ole32",
+    "gdi32",
+    "shell32",
+    "setupapi",
+    "oleaut32",
+    "version",
+    "imm32",
+    "SDL3-static"]
+LIBS_LINUX=[
     "SDL3"]
 LIBPATH=[
     "dependencies/sdl3/build/Debug/"]
 
-env.Append(
-    CPPPATH=INCLUDE,
-    LIBS=LIBS,
-    LIBPATH=LIBPATH)
+env.Append(CPPPATH=INCLUDE)
 
 if env["platform"] == "macos":
     library = env.SharedLibrary(
@@ -55,7 +64,18 @@ elif env["platform"] == "ios":
             "bin/libgdexample.{}.{}.a".format(env["platform"], env["target"]),
             source=sources,
         )
+elif env["platform"] == "windows":
+    env.Append(
+        LIBS=LIBS_WINDOWS,
+        LIBPATH=LIBPATH)
+    library = env.SharedLibrary(
+        "bin/libgdexample{}{}".format(env["suffix"], env["SHLIBSUFFIX"]),
+        source=sources,
+    )
 else:
+    env.Append(
+        LIBS=LIBS_LINUX,
+        LIBPATH=LIBPATH)
     library = env.SharedLibrary(
         "bin/libgdexample{}{}".format(env["suffix"], env["SHLIBSUFFIX"]),
         source=sources,

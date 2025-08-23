@@ -1,6 +1,6 @@
 #!/bin/bash
 
-currentDir=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
+ScriptDir=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 
 # Check this link if .NET is not installed (for snap Godot)
 # https://learn.microsoft.com/en-us/dotnet/core/install/linux-ubuntu-install?tabs=dotnet8&pivots=os-linux-ubuntu-2504
@@ -11,5 +11,5 @@ if ! command -v $GODOT_BIN &> /dev/null; then
 fi
 echo "Using Godot at $GODOT_BIN"
 
-# Run Blender with passed arguments
+# Run Godot with passed arguments
 "$GODOT_BIN" "$@"

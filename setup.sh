@@ -5,7 +5,7 @@ ScriptDir=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 main(){
     submodule
     cf="Debug"
-     # Build SDL3 as static lib
+    # Build SDL3 as static lib
     build "$ScriptDir/dependencies/sdl3" $cf \
         -DSDL_STATIC=ON \
         -DSDL_SHARED=OFF \
@@ -13,6 +13,7 @@ main(){
     gd_dump
     gd_build
     gd_link
+    bash $ScriptDir/godot.sh "$ScriptDir/godot_project/project.godot"
 }
 
 submodule(){
