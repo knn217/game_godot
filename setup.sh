@@ -43,7 +43,7 @@ gd_dump(){
 gd_build(){
     # Build GDExtensions from the files in ./src
     cd $ScriptDir
-    scons platform=linux -j4
+    scons target=template_debug debug_symbols=yes platform=linux -j4
 }
 
 gd_link(){

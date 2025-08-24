@@ -68,7 +68,7 @@ goto:eof
     :: Build GDExtensions from the files in ./src
     cd "%ScriptDir%"
     :: Install scons with pip and add to environment variable first
-    scons platform=windows -j4
+    scons target=template_debug debug_symbols=yes platform=windows -j4
 goto:eof
 
 :gd_link
