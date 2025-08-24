@@ -4,13 +4,14 @@
 
 #include "gui/gui.h"
 #include "input/input.h"
+#include "thread/thread_manager.h"
 
 class App : public godot::Node
 {
     GDCLASS(App, godot::Node);
 public:
     App(){};
-    ~App(){};
+    ~App(){ mRawInputWindow.done(); mThreadManager.joinThreads(); };
     void _ready() override;
     void _process(double p_delta) override;
     void _enter_tree() override;
@@ -24,6 +25,7 @@ protected:
 private:
     double mSignalTimer{ 0.0 };
     GUI::Gui* mGui{ nullptr };
-    InputReader mInputReader;
+    RawInputWindow mRawInputWindow;
+    ThreadManager mThreadManager;
     // Level* m_active_level{ nullptr };
 };

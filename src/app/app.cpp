@@ -3,6 +3,7 @@
 #include <godot_cpp/variant/utility_functions.hpp>
 
 #include "utils/utils.h"
+#include "input/input.h"
 #include "app.h"
 
 void App::_ready()
@@ -10,12 +11,21 @@ void App::_ready()
     this->apply_default_settings();
     // godot::DisplayServer* display_server{ godot::DisplayServer::get_singleton() };
     // std::int64_t win_handle = display_server->window_get_native_handle(godot::DisplayServer::HandleType::WINDOW_HANDLE);
-    bool result = this->mInputReader.init();
+    // bool result = this->mRawInputWindow.init();
+    // auto wrapper = &RawInputWindow::init;
+    // RawInputWindow *ptr = &this->mRawInputWindow;
+    // this->mThreadManager.submit(wrapper, ptr);
+    this->mThreadManager.poolThreads();
+    this->mThreadManager.submit_lambda([&]() {
+        this->mRawInputWindow.init();
+        this->mRawInputWindow.loop();
+    });
+
 }
 
 void App::_process(double p_delta)
 {
-    this->mInputReader.update();
+    // this->mRawInputWindow.update();
 }
 
 void App::_enter_tree()

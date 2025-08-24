@@ -3,7 +3,7 @@
 
 #include "input.h"
 
-bool InputReader::init(){
+bool RawInputWindow::init(){
     // [1] Init SDL window
     if (!SDL_Init(SDL_INIT_EVENTS | SDL_INIT_JOYSTICK | SDL_INIT_GAMEPAD)) { return false; }
 
@@ -37,33 +37,42 @@ bool InputReader::init(){
     return true;
 }
 
-void InputReader::update(){
+void RawInputWindow::loop(){
     SDL_Event event;
+    while (!this->mDone.load()){
+        this->handle_event(event);
+        SDL_WaitEvent(&event); // Halt execution until user input
+    }
+}
+
+void RawInputWindow::handle_event(SDL_Event &event){
     int kb_count;
     std::string str;
-    while (SDL_PollEvent(&event)){
-        switch (event.type)
-        {
-        case SDL_EVENT_KEY_DOWN:
-            // keyPress(event.key.which, event.key.key);
-            SDL_GetKeyboards(&kb_count);
-            str = "\nkey:"   + std::string(SDL_GetKeyName(event.key.key))
-                + "\nwhich:" + std::to_string(event.key.which)
-                + "\ncount:" + std::to_string(kb_count)
-                + "\nPRESSED=================";
-            std::cout << str;
-            break;
-        case SDL_EVENT_KEY_UP:
-            // keyRelease(event.key.which, event.key.key);
-            SDL_GetKeyboards(&kb_count);
-            str = "\nkey:"   + std::string(SDL_GetKeyName(event.key.key))
-                + "\nwhich:" + std::to_string(event.key.which)
-                + "\ncount:" + std::to_string(kb_count)
-                + "\nRELEASED=================";
-            std::cout << str;
-            break;
-        default:
-            break;
+
+    switch (event.type)
+    {
+    case SDL_EVENT_KEY_DOWN:
+        // keyPress(event.key.which, event.key.key);
+        SDL_GetKeyboards(&kb_count);
+        str = "\nkey:"   + std::string(SDL_GetKeyName(event.key.key))
+            + "\nwhich:" + std::to_string(event.key.which)
+            + "\ncount:" + std::to_string(kb_count)
+            + "\nPRESSED=================";
+        std::cout << str;
+        break;
+    case SDL_EVENT_KEY_UP:
+        // keyRelease(event.key.which, event.key.key);
+        SDL_GetKeyboards(&kb_count);
+        str = "\nkey:"   + std::string(SDL_GetKeyName(event.key.key))
+            + "\nwhich:" + std::to_string(event.key.which)
+            + "\ncount:" + std::to_string(kb_count)
+            + "\nRELEASED=================";
+        std::cout << str;
+        if (SDLK_ESCAPE == event.key.key){
+            SDL_Quit();
         }
+        break;
+    default:
+        break;
     }
 }
