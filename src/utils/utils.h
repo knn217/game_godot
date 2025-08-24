@@ -6,7 +6,11 @@
 #include <godot_cpp/classes/scene_tree.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
 
+#include <SDL3/SDL.h>
+
 namespace Utils{
+    std::string SDL_getWinHandle(SDL_Window* window, void* &handle, unsigned long &xwindow);
+
     template <typename T>
     bool create_child_node_runtime(godot::Node* const parent_ptr, T* &child_ptr, std::string name)
     {

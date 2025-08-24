@@ -15,12 +15,18 @@ void App::_ready()
     // auto wrapper = &RawInputWindow::init;
     // RawInputWindow *ptr = &this->mRawInputWindow;
     // this->mThreadManager.submit(wrapper, ptr);
+    this->mRawInputWindow.init();
     this->mThreadManager.poolThreads();
-    this->mThreadManager.submit_lambda([&]() {
-        this->mRawInputWindow.init();
-        this->mRawInputWindow.loop();
-    });
+    this->submit_input_window();
+}
 
+void App::submit_input_window()
+{
+    this->mThreadManager.submit_lambda([&]() {
+        this->mRawInputWindow.create_window();
+        this->mRawInputWindow.loop();
+        this->mRawInputWindow.destroy_window();
+    });
 }
 
 void App::_process(double p_delta)
@@ -38,9 +44,25 @@ void App::_enter_tree()
 
 void App::_exit_tree()
 {
-    this->mRawInputWindow.done();
+    this->mRawInputWindow.signal_done();
     this->mThreadManager.joinThreads();
 }
+
+void App::_notification(int notification)
+{
+    switch (notification)
+    {
+    case godot::MainLoop::NOTIFICATION_APPLICATION_FOCUS_IN:
+        godot::UtilityFunctions::print("Godot gained focus");
+        // this->mRawInputWindow.signal_done();
+        // this->submit_input_window();
+        break;
+    case godot::MainLoop::NOTIFICATION_APPLICATION_FOCUS_OUT:
+        godot::UtilityFunctions::print("Godot lost focus");
+        break;
+    }
+}
+
 
 void App::_physics_process(double delta)
 {

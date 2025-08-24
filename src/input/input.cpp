@@ -1,6 +1,12 @@
+#if defined(_WIN32) || defined(_WIN64)
+#include <Windows.h>
+#elif defined(__linux__)
+#endif
+
 #include <iostream>
 #include <string>
 
+#include "utils/utils.h"
 #include "input.h"
 
 bool RawInputWindow::init(){
@@ -8,6 +14,9 @@ bool RawInputWindow::init(){
     if (!SDL_Init(SDL_INIT_EVENTS | SDL_INIT_JOYSTICK | SDL_INIT_GAMEPAD)) { return false; }
 
     // [2] Set SDL hint
+    SDL_SetHint(SDL_HINT_WINDOW_ACTIVATE_WHEN_SHOWN, "1");
+    SDL_SetHint(SDL_HINT_WINDOW_ACTIVATE_WHEN_RAISED, "1");
+    SDL_SetHint(SDL_HINT_FORCE_RAISEWINDOW, "1");
 #if defined(_WIN32) || defined(_WIN64)
     SDL_SetHint(SDL_HINT_WINDOWS_RAW_KEYBOARD, "1");
 #elif defined(__linux__)
@@ -18,29 +27,76 @@ bool RawInputWindow::init(){
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "x11");
     SDL_SetHintWithPriority(SDL_HINT_WINDOWS_RAW_KEYBOARD, "1", SDL_HINT_OVERRIDE);
 #endif
+    return true;
+}
 
-    // [3] Setup input window
+bool RawInputWindow::create_window(){
+    // Setup input window
     SDL_PropertiesID props = SDL_CreateProperties();
     SDL_SetStringProperty(props, SDL_PROP_WINDOW_CREATE_TITLE_STRING, "Utilities");
-    // SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_X_NUMBER, 0);
-    // SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_Y_NUMBER, 0);
-    // SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_WIDTH_NUMBER, 20);
-    // SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_HEIGHT_NUMBER, 20);
+    SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_X_NUMBER, 0);
+    SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_Y_NUMBER, 0);
+    SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_WIDTH_NUMBER, 20);
+    SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_HEIGHT_NUMBER, 20);
+    // SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_HIDDEN_BOOLEAN, true);
     SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_FOCUSABLE_BOOLEAN, true);
-    SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_MOUSE_GRABBED_BOOLEAN, false);
+    // SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_MOUSE_GRABBED_BOOLEAN, false);
     // SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_BORDERLESS_BOOLEAN, true);
     // SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_UTILITY_BOOLEAN, true); // Utility windows are hidden in the taskbar
     this->mUtilityWindow = SDL_CreateWindowWithProperties(props);
+    this->mWinHandleStr = Utils::SDL_getWinHandle(this->mUtilityWindow, this->mHandle, this->mXwindow);
     // SDL_SetWindowPosition(this->mUtilityWindow, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
     // SDL_ShowWindow(this->mUtilityWindow);
     printf("Created Utility SDL window: (%p)\n", this->mUtilityWindow);
     return true;
 }
 
+void RawInputWindow::destroy_window()
+{
+    SDL_DestroyWindow(this->mUtilityWindow);
+    this->mUtilityWindow = nullptr;
+    this->mDone.store(false);
+}
+
+void RawInputWindow::signal_done()
+{
+    this->mDone.store(true);
+    SDL_Event quit{SDL_EVENT_QUIT};
+    SDL_PushEvent(&quit);
+    // SDL_Quit();
+}
+
+void RawInputWindow::signal_focus()
+{
+    // Send a signal for focus, this thread need to do the focusing
+    SDL_Event focus{SDL_EVENT_FOCUS_CUSTOM};
+    SDL_PushEvent(&focus);
+};
+
+void RawInputWindow::focus()
+{
+    printf("Giving SDL Window focus\n");
+    SDL_RaiseWindow(this->mUtilityWindow);
+};
+
+void RawInputWindow::recreate()
+{
+    this->destroy_window();
+    this->create_window();
+};
+
 void RawInputWindow::loop(){
     SDL_Event event;
     while (!this->mDone.load()){
+#if defined(_WIN32) || defined(_WIN64)
+        HWND active = GetActiveWindow();
+        HWND focus = GetFocus();
+        printf("active: (%p)\n", active);
+        printf("focus: (%p)\n", focus);
+#endif
         this->handle_event(event);
+        printf("SDL found event: (%d)\n", event.type);
+        // SDL_WaitEventTimeout(&event, 100); // Halt execution until user input, or after 100ms (to prevent deadlock)
         SDL_WaitEvent(&event); // Halt execution until user input
     }
 }
@@ -51,13 +107,18 @@ void RawInputWindow::handle_event(SDL_Event &event){
 
     switch (event.type)
     {
+    case SDL_EVENT_FOCUS_CUSTOM:
+        // this->focus();
+        // Focus not working, use recreate to gain back focus for now
+        this->recreate();
+        break;
     case SDL_EVENT_KEY_DOWN:
         // keyPress(event.key.which, event.key.key);
         SDL_GetKeyboards(&kb_count);
         str = "\nkey:"   + std::string(SDL_GetKeyName(event.key.key))
             + "\nwhich:" + std::to_string(event.key.which)
             + "\ncount:" + std::to_string(kb_count)
-            + "\nPRESSED=================";
+            + "\nPRESSED=================\n";
         std::cout << str;
         break;
     case SDL_EVENT_KEY_UP:
@@ -66,11 +127,8 @@ void RawInputWindow::handle_event(SDL_Event &event){
         str = "\nkey:"   + std::string(SDL_GetKeyName(event.key.key))
             + "\nwhich:" + std::to_string(event.key.which)
             + "\ncount:" + std::to_string(kb_count)
-            + "\nRELEASED=================";
+            + "\nRELEASED=================\n";
         std::cout << str;
-        if (SDLK_ESCAPE == event.key.key){
-            SDL_Quit();
-        }
         break;
     default:
         break;
