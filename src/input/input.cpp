@@ -47,7 +47,7 @@ bool RawInputWindow::create_window(){
     this->mWinHandleStr = Utils::SDL_getWinHandle(this->mUtilityWindow, this->mHandle, this->mXwindow);
     // SDL_SetWindowPosition(this->mUtilityWindow, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
     // SDL_ShowWindow(this->mUtilityWindow);
-    printf("Created Utility SDL window: (%p)\n", this->mUtilityWindow);
+    printf("Created Utility SDL window: (%p) (%p)\n", this->mUtilityWindow, this->mHandle);
     return true;
 }
 
@@ -85,6 +85,24 @@ void RawInputWindow::recreate()
     this->create_window();
 };
 
+void RawInputWindow::update(){
+    SDL_Event events[10];
+    {
+#if defined(_WIN32) || defined(_WIN64)
+        HWND active = GetActiveWindow();
+        HWND focus = GetFocus();
+        printf("active: (%p)\n", active);
+        printf("focus: (%p)\n", focus);
+#endif
+        SDL_PumpEvents();
+        SDL_PeepEvents(events, 10, SDL_PEEKEVENT, SDL_EVENT_KEY_DOWN, SDL_EVENT_KEY_UP);
+        for (auto event : events){
+            this->handle_event(event);
+            printf("SDL found event: (%d)\n", event.type);
+        }
+    }
+}
+
 void RawInputWindow::loop(){
     SDL_Event event;
     while (!this->mDone.load()){
@@ -110,7 +128,7 @@ void RawInputWindow::handle_event(SDL_Event &event){
     case SDL_EVENT_FOCUS_CUSTOM:
         // this->focus();
         // Focus not working, use recreate to gain back focus for now
-        this->recreate();
+        // this->recreate();
         break;
     case SDL_EVENT_KEY_DOWN:
         // keyPress(event.key.which, event.key.key);

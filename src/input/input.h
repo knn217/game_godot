@@ -13,6 +13,7 @@ public:
     void deInit(){};
     bool create_window();
     void destroy_window();
+    void update();
     void loop();
     void handle_event(SDL_Event &event);
     void signal_focus();
