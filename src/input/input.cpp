@@ -133,7 +133,7 @@ void RawInputWindow::handle_event(SDL_Event &event){
     switch (event.type)
     {
     case SDL_EVENT_FOCUS_CUSTOM:
-        // this->focus();
+        this->focus();
         // Focus not working, use recreate to gain back focus for now
         // this->recreate();
         break;

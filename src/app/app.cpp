@@ -12,9 +12,9 @@ void App::_ready()
     godot::DisplayServer* display_server{ godot::DisplayServer::get_singleton() };
     std::int64_t win_handle = display_server->window_get_native_handle(godot::DisplayServer::HandleType::WINDOW_HANDLE);
     this->mRawInputWindow.init(win_handle);
-    this->mRawInputWindow.create_window();
-    // this->mThreadManager.poolThreads();
-    // this->submit_input_window();
+    // this->mRawInputWindow.create_window();
+    this->mThreadManager.poolThreads();
+    this->submit_input_window();
 }
 
 void App::submit_input_window()
@@ -28,7 +28,8 @@ void App::submit_input_window()
 
 void App::_process(double p_delta)
 {
-    this->mRawInputWindow.update();
+    // this->mRawInputWindow.update();
+    godot::UtilityFunctions::print("Godot still processing");
 }
 
 void App::_enter_tree()
@@ -41,9 +42,9 @@ void App::_enter_tree()
 
 void App::_exit_tree()
 {
-    this->mRawInputWindow.destroy_window();
-    // this->mRawInputWindow.signal_done();
-    // this->mThreadManager.joinThreads();
+    // this->mRawInputWindow.destroy_window();
+    this->mRawInputWindow.signal_done();
+    this->mThreadManager.joinThreads();
 }
 
 void App::_notification(int notification)
@@ -52,13 +53,11 @@ void App::_notification(int notification)
     {
     case godot::MainLoop::NOTIFICATION_APPLICATION_FOCUS_IN:
         godot::UtilityFunctions::print("Godot gained focus");
+        this->mRawInputWindow.signal_focus();
         break;
     case godot::MainLoop::NOTIFICATION_APPLICATION_FOCUS_OUT:
         godot::UtilityFunctions::print("Godot lost focus");
         break;
-    // case godot::Control::NOTIFICATION_FOCUS_ENTER:
-    //     godot::UtilityFunctions::print("Godot lost focus");
-    //     break;
     }
 }
 
