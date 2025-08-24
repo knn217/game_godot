@@ -11,10 +11,11 @@ class App : public godot::Node
     GDCLASS(App, godot::Node);
 public:
     App(){};
-    ~App(){ mRawInputWindow.done(); mThreadManager.joinThreads(); };
+    ~App(){};
     void _ready() override;
     void _process(double p_delta) override;
     void _enter_tree() override;
+    void _exit_tree() override;
     void _physics_process(double delta) override;
 protected:
     void apply_default_settings();

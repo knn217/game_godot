@@ -36,6 +36,12 @@ void App::_enter_tree()
     Utils::create_child_node_runtime(this, mGui, "Gui");
 }
 
+void App::_exit_tree()
+{
+    this->mRawInputWindow.done();
+    this->mThreadManager.joinThreads();
+}
+
 void App::_physics_process(double delta)
 {
     
