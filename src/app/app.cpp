@@ -9,13 +9,9 @@
 void App::_ready()
 {
     this->apply_default_settings();
-    // godot::DisplayServer* display_server{ godot::DisplayServer::get_singleton() };
-    // std::int64_t win_handle = display_server->window_get_native_handle(godot::DisplayServer::HandleType::WINDOW_HANDLE);
-    // bool result = this->mRawInputWindow.init();
-    // auto wrapper = &RawInputWindow::init;
-    // RawInputWindow *ptr = &this->mRawInputWindow;
-    // this->mThreadManager.submit(wrapper, ptr);
-    this->mRawInputWindow.init();
+    godot::DisplayServer* display_server{ godot::DisplayServer::get_singleton() };
+    std::int64_t win_handle = display_server->window_get_native_handle(godot::DisplayServer::HandleType::WINDOW_HANDLE);
+    this->mRawInputWindow.init(win_handle);
     this->mRawInputWindow.create_window();
     // this->mThreadManager.poolThreads();
     // this->submit_input_window();
@@ -77,7 +73,7 @@ void App::apply_default_settings()
     godot::DisplayServer* display_server{ godot::DisplayServer::get_singleton() };
     godot::Engine* engine{ godot::Engine::get_singleton() };
 
-    // display_server->window_set_flag(godot::DisplayServer::WindowFlags::WINDOW_FLAG_NO_FOCUS, true);
+    display_server->window_set_flag(godot::DisplayServer::WindowFlags::WINDOW_FLAG_NO_FOCUS, true);
     display_server->window_set_vsync_mode(godot::DisplayServer::VSYNC_DISABLED, 0); // disable vsync
     engine->set_max_fps(30);
 }

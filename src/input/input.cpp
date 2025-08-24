@@ -9,7 +9,12 @@
 #include "utils/utils.h"
 #include "input.h"
 
-bool RawInputWindow::init(){
+bool RawInputWindow::init(std::int64_t win_handle){
+    // [0] Setgodot window to no activate, no stealing focus
+    HWND hwnd = HWND(win_handle);
+    LONG exStyle = GetWindowLong(hwnd, GWL_EXSTYLE);
+    SetWindowLong(hwnd, GWL_EXSTYLE, exStyle | WS_EX_NOACTIVATE);
+
     // [1] Init SDL window
     if (!SDL_Init(SDL_INIT_EVENTS | SDL_INIT_JOYSTICK | SDL_INIT_GAMEPAD)) { return false; }
 
@@ -91,14 +96,16 @@ void RawInputWindow::update(){
 #if defined(_WIN32) || defined(_WIN64)
         HWND active = GetActiveWindow();
         HWND focus = GetFocus();
+        HWND foreground = GetForegroundWindow();
         printf("active: (%p)\n", active);
         printf("focus: (%p)\n", focus);
+        printf("foreground: (%p)\n", foreground);
 #endif
         SDL_PumpEvents();
-        SDL_PeepEvents(events, 10, SDL_PEEKEVENT, SDL_EVENT_KEY_DOWN, SDL_EVENT_KEY_UP);
+        SDL_PeepEvents(events, 10, SDL_PEEKEVENT, SDL_EVENT_FIRST, SDL_EVENT_LAST);
         for (auto event : events){
             this->handle_event(event);
-            printf("SDL found event: (%d)\n", event.type);
+            // printf("SDL found event: (%d)\n", event.type);
         }
     }
 }
