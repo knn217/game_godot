@@ -71,5 +71,3 @@ symlink/
 # project folders
 **/build/
 **/export/
-.vscode/
-.vs/
