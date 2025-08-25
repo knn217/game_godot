@@ -9,8 +9,9 @@ class RawInputWindow
 public:
     RawInputWindow(){};
     ~RawInputWindow(){};
-    bool init(std::int64_t win_handle);
+    bool init();
     void deInit(){};
+    void sync(std::int64_t win_handle);
     bool create_window();
     void destroy_window();
     void update();

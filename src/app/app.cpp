@@ -9,9 +9,7 @@
 void App::_ready()
 {
     this->apply_default_settings();
-    godot::DisplayServer* display_server{ godot::DisplayServer::get_singleton() };
-    std::int64_t win_handle = display_server->window_get_native_handle(godot::DisplayServer::HandleType::WINDOW_HANDLE);
-    this->mRawInputWindow.init(win_handle);
+    this->mRawInputWindow.init();
     // this->mRawInputWindow.create_window();
     this->mThreadManager.poolThreads();
     this->submit_input_window();
@@ -19,8 +17,12 @@ void App::_ready()
 
 void App::submit_input_window()
 {
+    godot::DisplayServer* display_server{ godot::DisplayServer::get_singleton() };
+    std::int64_t win_handle = display_server->window_get_native_handle(godot::DisplayServer::HandleType::WINDOW_HANDLE);
+
     this->mThreadManager.submit_lambda([&]() {
         this->mRawInputWindow.create_window();
+        this->mRawInputWindow.sync(win_handle);
         this->mRawInputWindow.loop();
         this->mRawInputWindow.destroy_window();
     });

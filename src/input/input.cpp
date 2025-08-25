@@ -9,12 +9,7 @@
 #include "utils/utils.h"
 #include "input.h"
 
-bool RawInputWindow::init(std::int64_t win_handle){
-    // [0] Setgodot window to no activate, no stealing focus
-    HWND hwnd = HWND(win_handle);
-    LONG exStyle = GetWindowLong(hwnd, GWL_EXSTYLE);
-    SetWindowLong(hwnd, GWL_EXSTYLE, exStyle | WS_EX_NOACTIVATE);
-
+bool RawInputWindow::init(){
     // [1] Init SDL window
     if (!SDL_Init(SDL_INIT_EVENTS | SDL_INIT_JOYSTICK | SDL_INIT_GAMEPAD)) { return false; }
 
@@ -54,6 +49,16 @@ bool RawInputWindow::create_window(){
     // SDL_ShowWindow(this->mUtilityWindow);
     printf("Created Utility SDL window: (%p) (%p)\n", this->mUtilityWindow, this->mHandle);
     return true;
+}
+
+void RawInputWindow::sync(std::int64_t win_handle)
+{
+#if defined(_WIN32) || defined(_WIN64)
+    HWND hwnd_godot = HWND(win_handle);
+    Utils::syncHwnd(hwnd_godot, HWND(this->mHandle));
+    printf("Done syncing, now events will be passed from:\n\
+        godot(%p) -> SDL3(%p)\n", hwnd_godot, this->mHandle);
+#endif
 }
 
 void RawInputWindow::destroy_window()
