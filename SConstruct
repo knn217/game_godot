@@ -38,6 +38,7 @@ LIBS_WINDOWS=[
     "oleaut32",
     "version",
     "imm32",
+    "comctl32",
     "SDL3-static"]
 LIBS_LINUX=[
     "SDL3"]

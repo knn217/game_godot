@@ -1,12 +1,18 @@
 #pragma once
 
 #include <string>
+
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/node.hpp>
 #include <godot_cpp/classes/scene_tree.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
-
 #include <SDL3/SDL.h>
+
+#if defined(_WIN32) || defined(_WIN64)
+#include "windows/utils_win.h"
+#elif defined(__linux__)
+#include "linux/utils_linux.h"
+#endif
 
 namespace Utils{
     std::string SDL_getWinHandle(SDL_Window* window, void* &handle, unsigned long &xwindow);
