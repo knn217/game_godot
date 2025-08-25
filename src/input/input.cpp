@@ -81,7 +81,11 @@ void RawInputWindow::signal_focus()
 void RawInputWindow::focus()
 {
     printf("Giving SDL Window focus\n");
-    SDL_RaiseWindow(this->mUtilityWindow);
+    bool result = SDL_RaiseWindow(this->mUtilityWindow);
+    const char * error = SDL_GetError();
+    printf("%s", error);
+    printf("Raised window: (%s)\n", result ? "Success" : "Failed");
+
 };
 
 void RawInputWindow::recreate()

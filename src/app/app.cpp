@@ -29,7 +29,7 @@ void App::submit_input_window()
 void App::_process(double p_delta)
 {
     // this->mRawInputWindow.update();
-    godot::UtilityFunctions::print("Godot still processing");
+    // godot::UtilityFunctions::print("Godot still processing");
 }
 
 void App::_enter_tree()
