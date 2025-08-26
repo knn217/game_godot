@@ -32,10 +32,12 @@ bool catchMsg(UINT msg){
 LRESULT CALLBACK MySubclassProc(HWND hwnd_passing, UINT msg, WPARAM wParam, LPARAM lParam, UINT_PTR uIdSubclass, DWORD_PTR dwRefData){
     // Filter out messages that can create render offset, artfacts, ...
     // No passing these messages to the hwnd_syncing window
-    if (catchMsg(msg)){
-        // Let the hwnd_passing process the message normally
-        return DefSubclassProc(hwnd_passing, msg, wParam, lParam);
-    }
+    // if (catchMsg(msg)){
+    //     // Let the hwnd_passing process the message normally
+    //     return DefSubclassProc(hwnd_passing, msg, wParam, lParam);
+    // }
+
+    auto result = DefSubclassProc(hwnd_passing, msg, wParam, lParam);
 
     // Forward the *exact same* message to user data hwnd_syncing
     HWND hwnd_syncing = (HWND)GetProp(hwnd_passing, SUBCLASS_SYNC_USER_DATA_HWND);
@@ -46,11 +48,11 @@ LRESULT CALLBACK MySubclassProc(HWND hwnd_passing, UINT msg, WPARAM wParam, LPAR
         // - SendMessage: Message is processed faster
         // - PostMessage: Sending thread gets back to work faster
         SendMessage(hwnd_syncing, msg, (WPARAM)hwnd_passing, lParam);
-        printf("Sent message to hwnd_syncing first\n");
+        printf("Sent message (%u) to hwnd_syncing afterward\n", msg);
     }
 
     // Let the hwnd_passing process the message normally
-    return DefSubclassProc(hwnd_passing, msg, wParam, lParam);
+    return result;
 }
 
 void syncHwnd(const HWND hwnd_passing, const HWND hwnd_syncing){
