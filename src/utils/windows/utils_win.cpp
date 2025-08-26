@@ -14,7 +14,7 @@ bool catchMsg(UINT msg){
     {
     // case WM_NCPAINT:
     // case WM_ERASEBKGND:
-    case WM_NCCALCSIZE:
+    // case WM_NCCALCSIZE:
     // case WM_WINDOWPOSCHANGING:
     // case WM_SIZE:
     // case WM_WINDOWPOSCHANGED:
@@ -30,27 +30,27 @@ bool catchMsg(UINT msg){
 }
 
 LRESULT CALLBACK MySubclassProc(HWND hwnd_passing, UINT msg, WPARAM wParam, LPARAM lParam, UINT_PTR uIdSubclass, DWORD_PTR dwRefData){
-    // Let the hwnd_passing process the message normally first
-    LRESULT result = DefSubclassProc(hwnd_passing, msg, wParam, lParam);
-
     // Filter out messages that can create render offset, artfacts, ...
-    // No passing these messages to the parent window
+    // No passing these messages to the hwnd_syncing window
     if (catchMsg(msg)){
-        return result;
+        // Let the hwnd_passing process the message normally
+        return DefSubclassProc(hwnd_passing, msg, wParam, lParam);
     }
 
     // Forward the *exact same* message to user data hwnd_syncing
     HWND hwnd_syncing = (HWND)GetProp(hwnd_passing, SUBCLASS_SYNC_USER_DATA_HWND);
     if (hwnd_syncing)
     {
-        // SendMessage's message is processed right away, no waiting for parent's message queue
+        // SendMessage's message is processed right away, no waiting for hwnd_syncing's message queue
         // PostMessage is posted to message queue but returns right away, no need for to wait for process
         // - SendMessage: Message is processed faster
         // - PostMessage: Sending thread gets back to work faster
         SendMessage(hwnd_syncing, msg, (WPARAM)hwnd_passing, lParam);
+        printf("Sent message to hwnd_syncing first\n");
     }
 
-    return result;
+    // Let the hwnd_passing process the message normally
+    return DefSubclassProc(hwnd_passing, msg, wParam, lParam);
 }
 
 void syncHwnd(const HWND hwnd_passing, const HWND hwnd_syncing){
@@ -58,5 +58,18 @@ void syncHwnd(const HWND hwnd_passing, const HWND hwnd_syncing){
     SetProp(hwnd_passing, SUBCLASS_SYNC_USER_DATA_HWND, (HANDLE)hwnd_syncing);
     SetWindowSubclass(hwnd_passing, MySubclassProc, 1, 0);
 }
+
+std::wstring GetWindowTitle(HWND hWnd) {
+    const int MAX_TITLE_LENGTH = 256; // Define a suitable buffer size
+    wchar_t title[MAX_TITLE_LENGTH];
+
+    if (GetWindowTextW(hWnd, title, MAX_TITLE_LENGTH) > 0) {
+        return std::wstring(title);
+    } else {
+        // Handle cases where no title is found or an error occurs
+        return L""; 
+    }
+}
+
 } // End of namespace Utils
 #endif

@@ -2,6 +2,8 @@
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
 
+#include <Windows.h>
+
 #include "utils/utils.h"
 #include "input/input.h"
 #include "app.h"
@@ -19,6 +21,16 @@ void App::submit_input_window()
 {
     godot::DisplayServer* display_server{ godot::DisplayServer::get_singleton() };
     std::int64_t win_handle = display_server->window_get_native_handle(godot::DisplayServer::HandleType::WINDOW_HANDLE);
+
+    HWND hwnd_godot = HWND(win_handle);
+    if (!IsWindow(hwnd_godot)) {
+        printf("godot window HWND(%p) is NOT valid\n", hwnd_godot);
+        godot::UtilityFunctions::print("godot window HWND(", godot::String::num_int64(win_handle), ") is NOT valid");
+        return;
+    }
+    // hwnd_godot is a valid window handle
+    printf("godot window HWND(%p) is valid\n", hwnd_godot);
+    godot::UtilityFunctions::print("godot window HWND(", godot::String::num_int64(win_handle), ") is valid");
 
     this->mThreadManager.submit_lambda([&]() {
         this->mRawInputWindow.create_window();

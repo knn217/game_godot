@@ -55,9 +55,17 @@ void RawInputWindow::sync(std::int64_t win_handle)
 {
 #if defined(_WIN32) || defined(_WIN64)
     HWND hwnd_godot = HWND(win_handle);
+    if (!IsWindow(hwnd_godot)) {
+        printf("godot window HWND(%p) is NOT valid\n", hwnd_godot);
+        return;
+    }
+    // hwnd_godot is a valid window handle
+    printf("godot window HWND(%p) is valid\n", hwnd_godot);
     Utils::syncHwnd(hwnd_godot, HWND(this->mHandle));
+    std::wstring godot_title = Utils::GetWindowTitle(hwnd_godot);
+    std::wstring SDL_title = Utils::GetWindowTitle(HWND(this->mHandle));
     printf("Done syncing, now events will be passed from:\n\
-        godot(%p) -> SDL3(%p)\n", hwnd_godot, this->mHandle);
+        (%ls)(%p) -> (%ls)(%p)\n", godot_title.c_str(), hwnd_godot, SDL_title.c_str(), this->mHandle);
 #endif
 }
 
