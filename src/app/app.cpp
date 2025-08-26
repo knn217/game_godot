@@ -11,9 +11,8 @@
 void App::_ready()
 {
     this->apply_default_settings();
-    this->mRawInputWindow.init();
     // this->mRawInputWindow.create_window();
-    // this->mThreadManager.poolThreads();
+    this->mThreadManager.poolThreads();
     this->submit_input_window();
 }
 
@@ -32,20 +31,21 @@ void App::submit_input_window()
     printf("godot window HWND(%p) is valid\n", hwnd_godot);
     godot::UtilityFunctions::print("godot window HWND(", godot::String::num_int64(win_handle), ") is valid");
 
+    this->mRawInputWindow.init();
     this->mRawInputWindow.create_window();
     this->mRawInputWindow.sync(win_handle);
 
-    // this->mThreadManager.submit_lambda([&]() {
-    //     this->mRawInputWindow.create_window();
-    //     this->mRawInputWindow.sync(win_handle);
-    //     this->mRawInputWindow.loop();
-    //     this->mRawInputWindow.destroy_window();
-    // });
+    this->mThreadManager.submit_lambda([&]() {
+        // this->mRawInputWindow.create_window();
+        // this->mRawInputWindow.sync(win_handle);
+        this->mRawInputWindow.loop();
+        this->mRawInputWindow.destroy_window();
+    });
 }
 
 void App::_process(double p_delta)
 {
-    this->mRawInputWindow.update();
+    // this->mRawInputWindow.update();
 }
 
 void App::_enter_tree()
@@ -58,9 +58,9 @@ void App::_enter_tree()
 
 void App::_exit_tree()
 {
-    this->mRawInputWindow.destroy_window();
-    // this->mRawInputWindow.signal_done();
-    // this->mThreadManager.joinThreads();
+    // this->mRawInputWindow.destroy_window();
+    this->mRawInputWindow.signal_done();
+    this->mThreadManager.joinThreads();
 }
 
 void App::_notification(int notification)
