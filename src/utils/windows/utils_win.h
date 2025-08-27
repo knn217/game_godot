@@ -10,5 +10,7 @@ void syncHwnd(const HWND hwnd_passing, const HWND hwnd_syncing);
 
 std::wstring GetWindowTitle(HWND hWnd);
 
+void deregister_raw_kb_device(HWND hwnd);
+
 } // End of namespace Utils
 #endif

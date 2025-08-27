@@ -73,5 +73,15 @@ std::wstring GetWindowTitle(HWND hWnd) {
     }
 }
 
+void deregister_raw_kb_device(HWND hwnd) {
+    RAWINPUTDEVICE rid{};
+    rid.usUsagePage = 0x01; // HID_USAGE_PAGE_GENERIC
+    rid.usUsage = 0x06; // HID_USAGE_GENERIC_KEYBOARD
+    rid.dwFlags = RIDEV_REMOVE;
+    rid.hwndTarget = nullptr;
+
+    RegisterRawInputDevices(&rid, 1, sizeof(RAWINPUTDEVICE));
+}
+
 } // End of namespace Utils
 #endif
