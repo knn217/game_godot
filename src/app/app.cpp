@@ -32,7 +32,7 @@ void App::submit_input_window()
     printf("godot window HWND(%p) is valid\n", hwnd_godot);
     godot::UtilityFunctions::print("godot window HWND(", godot::String::num_int64(win_handle), ") is valid");
 
-    Utils::deregister_raw_kb_device(hwnd_godot);
+    // Utils::deregister_raw_kb_device(hwnd_godot);
 
     // this->mRawInputWindow.create_window();
     // this->mRawInputWindow.sync(win_handle);
