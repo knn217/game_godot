@@ -25,14 +25,6 @@ echo Using CMake at %CMAKE_BIN%
 
 :main
     call :submodule
-    set cf="Debug"
-    :: Build SDL3 as static lib
-    :: set DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded to get DEFAULTLIB:LIBCMT, instead of MSVCRTD
-    call :build "%ScriptDir%\dependencies\SDL3" %cf% ^
-        -DSDL_STATIC=ON ^
-        -DSDL_SHARED=OFF ^
-        -DCMAKE_POSITION_INDEPENDENT_CODE=ON ^
-        -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
     call :gd_dump
     call :gd_build
     call :gd_link

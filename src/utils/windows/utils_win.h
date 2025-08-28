@@ -1,5 +1,6 @@
 #pragma once
 #if defined(_WIN32) || defined(_WIN64)
+/*
 #include <Windows.h>
 #include <string>
 
@@ -13,4 +14,5 @@ std::wstring GetWindowTitle(HWND hWnd);
 void deregister_raw_kb_device(HWND hwnd);
 
 } // End of namespace Utils
+//*/
 #endif

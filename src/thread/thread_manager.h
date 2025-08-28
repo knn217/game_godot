@@ -8,7 +8,6 @@
 #include <queue> 
 #include <thread> 
 #include <atomic>
-#include <SDL3/SDL.h>
 
 
 // typedef void (*FuncPtr)(void* data);

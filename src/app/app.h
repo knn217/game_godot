@@ -3,7 +3,6 @@
 #include <godot_cpp/classes/node.hpp>
 
 #include "gui/gui.h"
-#include "input/input.h"
 #include "thread/thread_manager.h"
 
 class App : public godot::Node
@@ -28,7 +27,6 @@ protected:
 private:
     double mSignalTimer{ 0.0 };
     GUI::Gui* mGui{nullptr};
-    RawInputWindow mRawInputWindow;
     ThreadManager mThreadManager;
     // Level* m_active_level{ nullptr };
 };

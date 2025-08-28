@@ -1,4 +1,5 @@
 #if defined(_WIN32) || defined(_WIN64)
+/*
 #include <Windows.h>
 #include <commctrl.h> // for SetWindowSubclass
 #include <iostream>
@@ -84,4 +85,5 @@ void deregister_raw_kb_device(HWND hwnd) {
 }
 
 } // End of namespace Utils
+//*/
 #endif

@@ -66,17 +66,17 @@ elif env["platform"] == "ios":
             source=sources,
         )
 elif env["platform"] == "windows":
-    env.Append(
-        LIBS=LIBS_WINDOWS,
-        LIBPATH=LIBPATH)
+    # env.Append(
+    #     LIBS=LIBS_WINDOWS,
+    #     LIBPATH=LIBPATH)
     library = env.SharedLibrary(
         "bin/libgdexample{}{}".format(env["suffix"], env["SHLIBSUFFIX"]),
         source=sources,
     )
 else:
-    env.Append(
-        LIBS=LIBS_LINUX,
-        LIBPATH=LIBPATH)
+    # env.Append(
+    #     LIBS=LIBS_LINUX,
+    #     LIBPATH=LIBPATH)
     library = env.SharedLibrary(
         "bin/libgdexample{}{}".format(env["suffix"], env["SHLIBSUFFIX"]),
         source=sources,
