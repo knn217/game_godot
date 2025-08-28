@@ -2,12 +2,75 @@
 
 ScriptDir=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 
+CONFIG=Release
+DUMP=false
+ENGINE=false
+BUILD=false
+RUN=false
+JOBS=1
+
+SHORT_OPTS=\
+c:\
+d\
+e\
+b\
+r\
+j:
+LONG_OPTS=\
+config:,\
+dump,\
+engine,\
+build,\
+run,\
+jobs:
+
 main(){
+    parse "$@"
+    choices
     submodule
     gd_dump
+    gd_build_engine
     gd_build
     gd_link
-    # bash $ScriptDir/godot.sh "$ScriptDir/godot_project/project.godot"
+    gd_run
+    choices
+}
+
+parse(){
+    local TEMP=$(getopt \
+        -o "$SHORT_OPTS" \
+        --long "$LONG_OPTS" \
+        -n 'setup' -- "$@")
+
+    if [ $? != 0 ] ; then echo "Terminating..." >&2 ; exit 1 ; fi
+
+    # Note the quotes around '$TEMP': they are essential!
+    eval set -- "$TEMP"
+    echo "$@"
+
+    while true; do
+        case "$1" in
+            -c | --config ) CONFIG="$2"; shift 2 ;;
+            -d | --dump )   DUMP=true; shift ;;
+            -e | --engine ) ENGINE=true; shift ;;
+            -b | --build )  BUILD=true; shift ;;
+            -r | --run )    RUN=true; shift ;;
+            -j | --jobs )   JOBS="$2"; shift 2 ;;
+            -- ) shift; break ;;
+            * ) break ;;
+        esac
+    done
+}
+
+choices(){
+    echo "================="
+    echo "CONFIG:   $CONFIG"
+    echo "DUMP:     $DUMP"
+    echo "ENGINE:   $ENGINE"
+    echo "BUILD:    $BUILD"
+    echo "RUN:      $RUN"
+    echo "JOBS:     $JOBS"
+    echo "================="
 }
 
 submodule(){
@@ -17,27 +80,41 @@ submodule(){
 
 build(){
     local folder=$1
-    local config=$2
 
     cd "$folder"
-    mkdir -p "build/$config"
+    mkdir -p "build/$CONFIG"
     echo "Building $folder ..."
-    cmake -S . -B "./build/$config" -DCMAKE_BUILD_TYPE=$config $@
-    cmake --build "./build/$config" --config $config || exit $?
+    cmake -S . -B "./build/$CONFIG" -DCMAKE_BUILD_TYPE=$CONFIG $@
+    cmake --build "./build/$CONFIG" --CONFIG $CONFIG || exit $?
     echo "Finished building $folder"
 }
 
 gd_dump(){
+    if [ "$DUMP" = "false" ]; then
+        return
+    fi
     # Dump godot extension
     mkdir $ScriptDir/gdextension_api
     cd $ScriptDir/gdextension_api
     bash $ScriptDir/godot.sh --dump-extension-api
 }
 
+gd_build_engine(){
+    if [ "$ENGINE" = "false" ]; then
+        return
+    fi
+    # Build GDExtensions from the files in ./src
+    cd $ScriptDir/dependencies/godot
+    scons_cf
+}
+
 gd_build(){
+    if [ "$BUILD" = "false" ]; then
+        return
+    fi
     # Build GDExtensions from the files in ./src
     cd $ScriptDir
-    scons target=template_debug debug_symbols=yes -j4
+    scons_cf $CONFIG
 }
 
 gd_link(){
@@ -46,4 +123,21 @@ gd_link(){
     ln -sf $ScriptDir/bin/* $ScriptDir/godot_project/symlink/
 }
 
-main
+gd_run(){
+    if [ "$RUN" = "false" ]; then
+        return
+    fi
+    bash $ScriptDir/godot.sh "$ScriptDir/godot_project/project.godot"
+}
+
+scons_cf(){
+    local config=$1
+    case "$1" in
+        d|D|debug|Debug ) scons target=template_debug debug_symbols=yes -j$JOBS ;;
+        r|R|release|Release ) scons mode=release -j$JOBS ;;
+        m|M|minsize|Minsize ) scons mode=minsize -j$JOBS ;;
+        * ) scons ;;
+    esac
+}
+
+main "$@"
