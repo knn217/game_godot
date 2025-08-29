@@ -105,7 +105,7 @@ gd_build_engine(){
     fi
     # Build GDExtensions from the files in ./src
     cd $ScriptDir/dependencies/godot
-    scons_cf
+    scons
 }
 
 gd_build(){
@@ -114,7 +114,7 @@ gd_build(){
     fi
     # Build GDExtensions from the files in ./src
     cd $ScriptDir
-    scons_cf $CONFIG
+    scons_cf custom_api_file=$ScriptDir/gdextension_api/extension_api.json
 }
 
 gd_link(){
@@ -131,11 +131,10 @@ gd_run(){
 }
 
 scons_cf(){
-    local config=$1
-    case "$1" in
-        d|D|debug|Debug ) scons target=template_debug debug_symbols=yes -j$JOBS ;;
-        r|R|release|Release ) scons mode=release -j$JOBS ;;
-        m|M|minsize|Minsize ) scons mode=minsize -j$JOBS ;;
+    case "$CONFIG" in
+        d|D|debug|Debug ) scons target=template_debug debug_symbols=yes "$@" -j$JOBS ;;
+        r|R|release|Release ) scons target=template_release "$@" -j$JOBS ;;
+        m|M|minsize|Minsize ) scons target=template_release "$@" -j$JOBS ;; # Currently no template for minsize yet
         * ) scons ;;
     esac
 }
