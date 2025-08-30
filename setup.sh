@@ -15,6 +15,7 @@ d\
 e\
 b\
 r\
+a\
 j:
 LONG_OPTS=\
 config:,\
@@ -22,6 +23,7 @@ dump,\
 engine,\
 build,\
 run,\
+all,\
 jobs:
 
 main(){
@@ -55,6 +57,7 @@ parse(){
             -e | --engine ) ENGINE=true; shift ;;
             -b | --build )  BUILD=true; shift ;;
             -r | --run )    RUN=true; shift ;;
+            -a | --all )    DUMP=true; ENGINE=true; BUILD=true; RUN=true; shift ;;
             -j | --jobs )   JOBS="$2"; shift 2 ;;
             -- ) shift; break ;;
             * ) break ;;
@@ -118,6 +121,9 @@ gd_build(){
 }
 
 gd_link(){
+    if [ "$BUILD" = "false" ]; then
+        return
+    fi
     # Create symlink from the GDExtension binary to the godot project
     mkdir -p $ScriptDir/godot_project/symlink/
     ln -sf $ScriptDir/bin/* $ScriptDir/godot_project/symlink/
