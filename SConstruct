@@ -1,7 +1,6 @@
 #!/usr/bin/env python
 import fnmatch
 import os
-import sys
 
 env = SConscript("dependencies/godot-cpp/SConstruct")
 
@@ -13,6 +12,11 @@ env = SConscript("dependencies/godot-cpp/SConstruct")
 # - CPPDEFINES are for pre-processor defines
 # - LINKFLAGS are for linking flags
 
+# Include paths
+INCLUDE = ["src/"]
+
+env.Append(CPPPATH=INCLUDE)
+
 # Glob cpp files recursively
 sources = []
 for root, dirnames, filenames in os.walk('src/'):
@@ -20,32 +24,6 @@ for root, dirnames, filenames in os.walk('src/'):
     path = os.path.join(root, filename)
     print(path)
     sources.append(Glob(path))
-# sources = Glob("src/*.cpp") + Glob("src/**/*.cpp") + Glob("src/**/**/*.cpp")
-print("sources: ", sources)
-
-# Include paths
-INCLUDE = [
-    "src/",
-    "dependencies/sdl3/include/"]
-LIBS_WINDOWS=[
-    "user32",
-    "winmm",
-    "advapi32",
-    "ole32",
-    "gdi32",
-    "shell32",
-    "setupapi",
-    "oleaut32",
-    "version",
-    "imm32",
-    "comctl32",
-    "SDL3-static"]
-LIBS_LINUX=[
-    "SDL3"]
-LIBPATH=[
-    "dependencies/sdl3/build/Debug/"]
-
-env.Append(CPPPATH=INCLUDE)
 
 if env["platform"] == "macos":
     library = env.SharedLibrary(
@@ -66,20 +44,16 @@ elif env["platform"] == "ios":
             source=sources,
         )
 elif env["platform"] == "windows":
-    # env.Append(
-    #     LIBS=LIBS_WINDOWS,
-    #     LIBPATH=LIBPATH)
     library = env.SharedLibrary(
         "bin/libgdexample{}{}".format(env["suffix"], env["SHLIBSUFFIX"]),
         source=sources,
     )
 else:
-    # env.Append(
-    #     LIBS=LIBS_LINUX,
-    #     LIBPATH=LIBPATH)
     library = env.SharedLibrary(
         "bin/libgdexample{}{}".format(env["suffix"], env["SHLIBSUFFIX"]),
         source=sources,
     )
 
+# env.NoCache(library)
 Default(library)
+# """

@@ -2,7 +2,7 @@
 
 ScriptDir=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 
-CONFIG=Release
+CONFIG=Debug
 ENGINE=false
 BUILD=false
 RUN=false
@@ -75,14 +75,15 @@ submodule(){
 }
 
 build(){
-    local folder=$1
+    local FOLDER=$1
+    shift
 
-    cd "$folder"
+    cd "$FOLDER"
     mkdir -p "build/$CONFIG"
-    echo "Building $folder ..."
-    cmake -S . -B "./build/$CONFIG" -DCMAKE_BUILD_TYPE=$CONFIG $@
-    cmake --build "./build/$CONFIG" --CONFIG $CONFIG || exit $?
-    echo "Finished building $folder"
+    echo "Building $FOLDER ..."
+    (cmake -S . -B "./build/$CONFIG" -DCMAKE_BUILD_TYPE=$CONFIG $@) || exit $?
+    (cmake --build "./build/$CONFIG" --config $CONFIG -j $JOBS) || exit $?
+    echo "Finished building $FOLDER"
 }
 
 gd_build_engine(){
@@ -91,18 +92,17 @@ gd_build_engine(){
     fi
     # Build GDExtensions from the files in ./src
     cd $ScriptDir/dependencies/godot
-    scons
+    (scons) || exit $?
 
     # Dump extension API from newly built engine
-    gd_dump
-}
-
-gd_dump(){
-    # Dump godot extension
     rm -rf $ScriptDir/gdextension_api
     mkdir $ScriptDir/gdextension_api
     cd $ScriptDir/gdextension_api
-    bash $ScriptDir/godot.sh --dump-extension-api
+    (bash $ScriptDir/godot.sh --dump-extension-api) || exit $?
+
+    # Build godot-cpp's static lib
+    cd $ScriptDir/dependencies/godot-cpp
+    (scons_cf custom_api_file=$ScriptDir/gdextension_api/extension_api.json) || exit $?
 }
 
 gd_build(){
@@ -111,7 +111,8 @@ gd_build(){
     fi
     # Build GDExtensions from the files in ./src
     cd $ScriptDir
-    scons_cf custom_api_file=$ScriptDir/gdextension_api/extension_api.json
+    # Declare build_library=no to avoid rebuilding godot-cpp
+    scons_cf build_library=yes custom_api_file=$ScriptDir/gdextension_api/extension_api.json
 
     # Link the built binaries
     gd_link
@@ -120,22 +121,21 @@ gd_build(){
 gd_link(){
     # Create symlink from the GDExtension binary to the godot project
     mkdir -p $ScriptDir/godot_project/symlink/
-    ln -sf $ScriptDir/bin/* $ScriptDir/godot_project/symlink/
+    (ln -sf $ScriptDir/bin/* $ScriptDir/godot_project/symlink/) || exit $?
 }
 
 gd_run(){
     if [ "$RUN" = "false" ]; then
         return
     fi
-    bash $ScriptDir/godot.sh "$ScriptDir/godot_project/project.godot"
+    (bash $ScriptDir/godot.sh "$ScriptDir/godot_project/project.godot") || exit $?
 }
 
 scons_cf(){
     case "$CONFIG" in
-        d|D|debug|Debug ) scons target=template_debug debug_symbols=yes "$@" -j$JOBS ;;
-        r|R|release|Release ) scons target=template_release "$@" -j$JOBS ;;
-        m|M|minsize|Minsize ) scons target=template_release "$@" -j$JOBS ;; # Currently no template for minsize yet
-        * ) scons ;;
+        Debug   ) (scons target=template_debug debug_symbols=yes "$@" -j$JOBS) || exit $? ;;
+        Release ) (scons target=template_release "$@" -j$JOBS) || exit $? ;;
+        * ) (scons) || exit $? ;;
     esac
 }
 
