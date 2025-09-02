@@ -97,6 +97,7 @@
         "xutility": "cpp",
         "codecvt": "cpp",
         "memory_resource": "cpp",
-        "expected": "cpp"
+        "expected": "cpp",
+        "*.inc": "cpp"
     }
 }

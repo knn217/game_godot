@@ -3,7 +3,6 @@
 ScriptDir=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 
 CONFIG=Release
-DUMP=false
 ENGINE=false
 BUILD=false
 RUN=false
@@ -11,7 +10,6 @@ JOBS=1
 
 SHORT_OPTS=\
 c:\
-d\
 e\
 b\
 r\
@@ -19,7 +17,6 @@ a\
 j:
 LONG_OPTS=\
 config:,\
-dump,\
 engine,\
 build,\
 run,\
@@ -30,10 +27,8 @@ main(){
     parse "$@"
     choices
     submodule
-    gd_dump
     gd_build_engine
     gd_build
-    gd_link
     gd_run
     choices
 }
@@ -53,11 +48,10 @@ parse(){
     while true; do
         case "$1" in
             -c | --config ) CONFIG="$2"; shift 2 ;;
-            -d | --dump )   DUMP=true; shift ;;
             -e | --engine ) ENGINE=true; shift ;;
             -b | --build )  BUILD=true; shift ;;
             -r | --run )    RUN=true; shift ;;
-            -a | --all )    DUMP=true; ENGINE=true; BUILD=true; RUN=true; shift ;;
+            -a | --all )    ENGINE=true; BUILD=true; RUN=true; shift ;;
             -j | --jobs )   JOBS="$2"; shift 2 ;;
             -- ) shift; break ;;
             * ) break ;;
@@ -68,7 +62,6 @@ parse(){
 choices(){
     echo "================="
     echo "CONFIG:   $CONFIG"
-    echo "DUMP:     $DUMP"
     echo "ENGINE:   $ENGINE"
     echo "BUILD:    $BUILD"
     echo "RUN:      $RUN"
@@ -78,7 +71,7 @@ choices(){
 
 submodule(){
     cd $ScriptDir
-    git submodule update --init --recursive
+    # git submodule update --init --recursive
 }
 
 build(){
@@ -92,16 +85,6 @@ build(){
     echo "Finished building $folder"
 }
 
-gd_dump(){
-    if [ "$DUMP" = "false" ]; then
-        return
-    fi
-    # Dump godot extension
-    mkdir $ScriptDir/gdextension_api
-    cd $ScriptDir/gdextension_api
-    bash $ScriptDir/godot.sh --dump-extension-api
-}
-
 gd_build_engine(){
     if [ "$ENGINE" = "false" ]; then
         return
@@ -109,6 +92,17 @@ gd_build_engine(){
     # Build GDExtensions from the files in ./src
     cd $ScriptDir/dependencies/godot
     scons
+
+    # Dump extension API from newly built engine
+    gd_dump
+}
+
+gd_dump(){
+    # Dump godot extension
+    rm -rf $ScriptDir/gdextension_api
+    mkdir $ScriptDir/gdextension_api
+    cd $ScriptDir/gdextension_api
+    bash $ScriptDir/godot.sh --dump-extension-api
 }
 
 gd_build(){
@@ -118,12 +112,12 @@ gd_build(){
     # Build GDExtensions from the files in ./src
     cd $ScriptDir
     scons_cf custom_api_file=$ScriptDir/gdextension_api/extension_api.json
+
+    # Link the built binaries
+    gd_link
 }
 
 gd_link(){
-    if [ "$BUILD" = "false" ]; then
-        return
-    fi
     # Create symlink from the GDExtension binary to the godot project
     mkdir -p $ScriptDir/godot_project/symlink/
     ln -sf $ScriptDir/bin/* $ScriptDir/godot_project/symlink/
