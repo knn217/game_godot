@@ -4,8 +4,6 @@
 #include <godot_cpp/classes/input_event_key.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
 
-#include <Windows.h>
-
 #include "utils/utils.h"
 #include "app.h"
 

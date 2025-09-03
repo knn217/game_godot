@@ -4,6 +4,7 @@ ScriptDir=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 
 # List of possible Godot binary locations
 GODOT_BINARIES=(
+    "$ScriptDir/dependencies/godot/bin/godot.linuxbsd.editor.x86_64"
     "$ScriptDir/dependencies/godot/bin/godot.windows.editor.x86_64.exe"
     "/snap/godot-4/8/Godot_v4.4-stable_mono_linux.x86_64"
     "$HOME/snap/steam/common/.local/share/Steam/steamapps/common/Godot Engine/godot.x11.opt.tools.64"
