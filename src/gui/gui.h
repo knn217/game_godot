@@ -16,6 +16,7 @@ public:
     void _ready() override;
     void _enter_tree() override;
     void _notification(int notification);
+    inline void _set_debug_text(godot::String str){ this->mGuiDebug->_set_debug_text(str); }
     static void _bind_methods(){}
 private:
     GuiDebug *mGuiDebug{nullptr};

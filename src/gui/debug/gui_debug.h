@@ -13,8 +13,9 @@ public:
     void _ready() override;
     void _process(double p_delta) override;
     void _enter_tree() override;
+    inline void _set_debug_text(godot::String str){ this->mDebugTxt->set_text(str); }
     static void _bind_methods(){}
 private:
-    godot::Label *mDebugStr{nullptr};
+    godot::Label *mDebugTxt{nullptr};
 };
 }
