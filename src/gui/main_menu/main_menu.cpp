@@ -1,4 +1,6 @@
 #include <godot_cpp/classes/button.hpp>
+#include <godot_cpp/classes/center_container.hpp>
+#include <godot_cpp/classes/v_box_container.hpp>
 
 #include "utils/utils.h"
 #include "gui/define.h"

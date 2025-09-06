@@ -2,8 +2,6 @@
 
 #include <godot_cpp/classes/control.hpp>
 #include <godot_cpp/classes/button_group.hpp>
-#include <godot_cpp/classes/center_container.hpp>
-#include <godot_cpp/classes/v_box_container.hpp>
 
 namespace GUI{
 

@@ -17,5 +17,6 @@ public:
     static void _bind_methods(){}
 private:
     godot::Label *mDebugTxt{nullptr};
+    godot::Label *mFPSCount{nullptr};
 };
 }
