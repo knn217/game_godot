@@ -11,10 +11,7 @@ enum MenuID : std::uint8_t {
 /*       |---*/e_in_game,
 /*  |--*/e_online,
 /*  |--*/e_settings,
-/*       |---*/e_inputs_p1,
-/*       |---*/e_inputs_p2,
-/*       |---*/e_inputs_p3,
-/*       |---*/e_inputs_p4,
+/*       |---*/e_inputs,
 /*       |---*/e_audio,
 /*  |--*/e_exit,
     e_back,
@@ -36,6 +33,7 @@ public:
 private:
     void _load_main();
     void _load_settings();
+    void _load_inputs();
     void _unload_menu();
     godot::Node *mParentMenu{nullptr}; // For fast unloading of all its children
     std::vector<MenuID> mHistory;

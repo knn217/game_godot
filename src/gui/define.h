@@ -2,9 +2,23 @@
 
 #define GUI_START           "Start"
 #define GUI_SETTINGS        "Settings"
+#define GUI_INPUTS          "Inputs"
+#define GUI_AUDIO           "Audio"
+#define GUI_BACK            "Back"
 #define GUI_EXIT            "Exit"
 
-#define GUI_INPUTS_P1       "inputs_p1"
-#define GUI_INPUTS_P2       "inputs_p2"
-#define GUI_INPUTS_P3       "inputs_p3"
-#define GUI_INPUTS_P4       "inputs_p4"
+enum Player : std::uint8_t {
+    e_all,
+    e_p1,
+    e_p2,
+};
+
+enum Input : std::uint8_t {
+    e_up,
+    e_down,
+    e_left,
+    e_right,
+    e_jump,
+    e_hand,
+    e_leg,
+};
