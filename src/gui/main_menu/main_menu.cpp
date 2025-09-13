@@ -3,9 +3,14 @@
 #include <godot_cpp/classes/center_container.hpp>
 #include <godot_cpp/classes/grid_container.hpp>
 #include <godot_cpp/classes/v_box_container.hpp>
+#include <godot_cpp/classes/h_box_container.hpp>
+#include <godot_cpp/classes/style_box_flat.hpp>
 
 #include "utils/utils.h"
 #include "gui/define.h"
+#include "input/input_data.h"
+#include "signal/define.h"
+#include "signal/signal_manager.h"
 #include "main_menu.h"
 
 namespace GUI{
@@ -17,7 +22,7 @@ namespace GUI{
 
     void MainMenu::_ready()
     {
-        
+        SignalManager::_get_singleton()->connect(SIGNAL_CONFIG_WAIT_DEVICE_DONE, callable_mp(this, &MainMenu::_load_devices));
     }
 
     void MainMenu::_process(double p_delta)
@@ -63,6 +68,7 @@ namespace GUI{
             this->get_tree()->quit(); // Close the app
             break;
         }
+        this->_load_devices();
     }
 
     void MainMenu::_unload_menu()
@@ -72,6 +78,15 @@ namespace GUI{
         }
         this->mParentMenu->queue_free();
         this->mParentMenu = nullptr;
+    }
+
+    void MainMenu::_unload_devices()
+    {
+        if(!this->mDevicesMenu){
+            return;
+        }
+        this->mDevicesMenu->queue_free();
+        this->mDevicesMenu = nullptr;
     }
 
     void MainMenu::_load_main()
@@ -142,16 +157,24 @@ namespace GUI{
         // grid_container->add_theme_constant_override("separation", 50); // Space the columns out
 
         // [2] Create players and inputs
-        InputPlayer players[] = {{e_all, "Single Player"},
+        InputPlayer players[] ={{e_p_all, "Single Player"},
                                 {e_p1, "Player 1"},
                                 {e_p2, "Player 2"}};
-        InputButton buttons[] = {{e_up, "UP"},
-                                {e_down, "DOWN"},
-                                {e_left, "LEFT"},
-                                {e_right, "RIGHT"},
-                                {e_jump, "JUMP"},
-                                {e_hand, "HAND"},
-                                {e_leg, "LEG"}};
+        InputButton buttons[] ={{e_input_up, "UP"},
+                                {e_input_down, "DOWN"},
+                                {e_input_m_up, "MOTION_UP"},
+                                {e_input_m_down, "MOTION DOWN"},
+                                {e_input_left, "LEFT"},
+                                {e_input_right, "RIGHT"},
+                                {e_input_m_left, "MOTION LEFT"},
+                                {e_input_m_right, "MOTION RIGHT"},
+                                {e_input_t_punch, "TRADITION PUNCH"},
+                                {e_input_t_kick, "TRADITION KICK"},
+                                {e_input_s_punch, "STRONG PUNCH"},
+                                {e_input_s_kick, "STRONG KICK"},
+                                {e_input_jump, "JUMP"},
+                                {e_input_shield, "SHIELD"},
+                                {e_input_run, "RUN"}};
 
         // [2.1] Create label for 1st cell, the label of input column
         godot::Label *input_ptr{nullptr};
@@ -183,8 +206,59 @@ namespace GUI{
         // [3] Add back button
         godot::Button *temp_button_ptr{nullptr};
         Utils::create_child_node_runtime(v_box_container, temp_button_ptr, GUI_BACK);
-        temp_button_ptr->set_text(godot::String(GUI_BACK));
+        temp_button_ptr->set_text(GUI_BACK);
         // Send signal to Master Gui, which is MainMenu's parent
         temp_button_ptr->connect("pressed", callable_mp(this, &MainMenu::_go_to).bind(e_back));
     }
+
+    void MainMenu::_load_devices()
+    {
+        struct DeviceButton{
+            std::uint8_t mID;
+            std::string mName;
+            godot::Color  mColor;
+        };
+        // Unload devices 1st
+        this->_unload_devices();
+
+        // Create containers for positioning at bottom
+        godot::HBoxContainer *h_box_container_bottom{nullptr};
+        Utils::create_child_node_runtime(this, this->mParentMenu, "ParentMenu");
+        Utils::create_child_node_runtime(this->mParentMenu, this->mDevicesMenu, "DevicesMenu");
+        Utils::create_child_node_runtime(this->mDevicesMenu, h_box_container_bottom, "VBoxContainer");
+        // h_box_container_bottom->set_anchors_and_offsets_preset(Control::PRESET_BOTTOM_LEFT, Control::PRESET_MODE_KEEP_SIZE, 20);
+        h_box_container_bottom->set_anchor(godot::SIDE_TOP, 0.95, true);
+        h_box_container_bottom->set_anchor(godot::SIDE_BOTTOM, ANCHOR_END, true, false);
+
+        DeviceButton device_buttons[] ={{1, "kb 1", godot::Color(0, 0, 0.2)},
+                                        {2, "kb 2", godot::Color(0.2, 0, 0)}};
+
+        // [3] Add device-mappers
+        for (auto device_button : device_buttons){
+            godot::Button *temp_button_ptr{nullptr};
+            Utils::create_child_node_runtime(h_box_container_bottom, temp_button_ptr, device_button.mName);
+            godot::Ref<godot::StyleBoxFlat> style;
+            style.instantiate();
+            style->set_bg_color(device_button.mColor);
+            temp_button_ptr->add_theme_stylebox_override("normal", style);
+            temp_button_ptr->set_text(godot::String(device_button.mName.c_str()) + ": none");
+            temp_button_ptr->connect("pressed", callable_mp(this, &MainMenu::_map_device).bind(device_button.mID, temp_button_ptr));
+        }
+    }
+
+    void MainMenu::_map_device(std::uint8_t virt_device_id, godot::Button *button_ptr)
+    {
+        // [1] make button brighter
+        godot::Ref<godot::StyleBoxFlat> style = button_ptr->get_theme_stylebox("normal", "Button");
+        if (!style.is_valid()){
+            return;
+        }
+        godot::Color color = style->get_bg_color();
+        style->set_bg_color(color * 5); // brighten the color x5
+        button_ptr->add_theme_stylebox_override("normal", style);
+
+        // [2] Set the waiting device
+        SignalManager::_get_singleton()->emit_signal(SIGNAL_REGISTER_WAIT_DEVICE, virt_device_id);
+    }
+
 }

@@ -2,6 +2,7 @@
 
 #include <godot_cpp/classes/control.hpp>
 #include <godot_cpp/classes/button_group.hpp>
+#include <godot_cpp/classes/button.hpp>
 
 namespace GUI{
 
@@ -29,13 +30,18 @@ public:
     void _enter_tree() override;
     void _go_to(std::uint8_t menu_id);
     void _switch_menu();
-    static void _bind_methods(){}
+    static void _bind_methods(){};
 private:
     void _load_main();
     void _load_settings();
     void _load_inputs();
+    void _load_devices(); // devices will always be available
+    void _map_device(std::uint8_t virt_device_id, godot::Button *button_ptr);
+    void _input_capture();
     void _unload_menu();
+    void _unload_devices();
     godot::Node *mParentMenu{nullptr}; // For fast unloading of all its children
+    godot::Node *mDevicesMenu{nullptr};
     std::vector<MenuID> mHistory;
 };
 }

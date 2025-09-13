@@ -2,6 +2,7 @@
 
 #include <godot_cpp/classes/control.hpp>
 #include <godot_cpp/classes/label.hpp>
+#include <godot_cpp/classes/h_box_container.hpp>
 
 namespace GUI{
 class GuiDebug : public godot::Control

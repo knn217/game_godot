@@ -13,7 +13,7 @@ env = SConscript("dependencies/godot-cpp/SConstruct")
 # - LINKFLAGS are for linking flags
 
 # Include paths
-INCLUDE = ["src/"]
+INCLUDE = ["src/", "src/utils/"]
 
 env.Append(CPPPATH=INCLUDE)
 

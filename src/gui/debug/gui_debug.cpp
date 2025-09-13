@@ -1,7 +1,10 @@
+#include <godot_cpp/classes/global_constants.hpp>
 #include <godot_cpp/classes/h_box_container.hpp>
+#include <godot_cpp/classes/button.hpp>
 
 #include "utils/utils.h"
 #include "gui_debug.h"
+#include "input/input_data.h"
 
 namespace GUI{
     void GuiDebug::_ready()
@@ -22,7 +25,7 @@ namespace GUI{
 
         // Create containers for positioning on the right
         godot::HBoxContainer    *h_box_container_right_side{nullptr};
-        Utils::create_child_node_runtime(this, h_box_container_right_side, "VBoxContainer");
+        Utils::create_child_node_runtime(this, h_box_container_right_side, "HBoxContainer");
         h_box_container_right_side->set_layout_direction(Control::LAYOUT_DIRECTION_RTL);
 
         Utils::create_child_node_runtime(this, mDebugTxt, "DebugTxt");
