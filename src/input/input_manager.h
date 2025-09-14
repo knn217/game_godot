@@ -2,19 +2,18 @@
 
 #include <cstdint>
 #include <string>
-#include <fstream>
-#include <iterator>
 #include <algorithm>
-#include <bit> 
+#include <bit>
 
 #include <godot_cpp/classes/global_constants.hpp>
 
+#include "singleton/singleton.h"
 #include "bidirectional_map.hpp"
 #include "input_data.h"
 
 /*
 For clarity, we will separate the device/key into Physical and Virtual
-- Physical: the input at SDL layer (device code, key code)
+- Physical: the input at raw layer (device code, key code)
 - Virtual: the input proccessed at InputManager layer (Device index, key code, player index, input control)
 */
 //-------------------------------------------------------------------------
@@ -31,7 +30,7 @@ using InputReader = BiMap<InputVirt, InputPlay>;
 //-------------------------------------------------------------------------
 using InputToggle = std::uint16_t;
 
-class InputManager
+class InputManager : public Singleton<InputManager>
 {
 public:
     InputManager(){}
@@ -65,7 +64,8 @@ public:
     InputVirt inputPlay2Virt(PlayerIndex index, InputControl control){ return (this->mInputReader.get_safe_key(InputPlay(index, control))); }
     InputVirt inputPlay2Virt(std::uint8_t index, std::uint8_t control){ return (this->mInputReader.get_safe_key(InputPlay((PlayerIndex)index, (InputControl)control))); }
 
-    std::uint8_t getInput(std::uint8_t input, std::uint8_t index) { return this->extractBits(this->mToggleInput[index], 1, input); }
+    std::uint8_t getInput(std::uint8_t input, std::uint8_t index){ return this->extractBits(this->mToggleInput[index], 1, input); }
+    const DeviceReader& getDeviceReader(){ return this->mDeviceReader; }
 private:
     // const std::endian mEndian{ std::endian::native };
     InputData mInputData{};

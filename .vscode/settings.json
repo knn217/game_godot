@@ -111,6 +111,7 @@
         "__threading_support": "cpp",
         "__verbose_abort": "cpp",
         "execution": "cpp",
-        "print": "cpp"
+        "print": "cpp",
+        "__locale": "cpp"
     }
 }

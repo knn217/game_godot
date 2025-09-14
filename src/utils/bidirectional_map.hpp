@@ -24,17 +24,13 @@ struct CompareFirstToSecond
 
 
 template<
-    class Key_T,
-    class Value_T,
+    class Key_T, class Value_T,
     class Key_Container = std::set<std::pair<Key_T, Value_T>, CompareFirstToSecond<Key_T, Value_T>>,
-    class value_Container = std::set<std::pair<Value_T, Key_T>, CompareFirstToSecond<Value_T, Key_T>>>
-    class BiMap
+    class value_Container = std::set<std::pair<Value_T, Key_T>, CompareFirstToSecond<Value_T, Key_T>>
+>class BiMap
 {
 public:
-    class const_iterator 
-//        : public std::iterator<
-//        std::bidirectional_iterator_tag, 
-//        std::pair<const Key_T&, const Value_T&>>
+    class const_iterator
     {
     public:
         typedef const_iterator self_type;
@@ -169,11 +165,9 @@ public:
 
 
 
-template<
-    class Key_T,
-    class Value_T>
+template<class Key_T, class Value_T>
 using UnorderedBiMap = BiMap<
-    Key_T,
-    Value_T,
+    Key_T, Value_T,
     std::unordered_set<std::pair<Key_T, Value_T>, CompareFirstToSecond<Key_T, Value_T>>,
-    std::unordered_set<std::pair<Value_T, Key_T>, CompareFirstToSecond<Value_T, Key_T>>>;
+    std::unordered_set<std::pair<Value_T, Key_T>, CompareFirstToSecond<Value_T, Key_T>>
+>;

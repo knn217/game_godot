@@ -14,9 +14,6 @@
 void App::_ready()
 {
     this->apply_default_settings();
-
-    this->mInputManager = new InputManager();
-    SignalManager::_get_singleton()->connect(SIGNAL_REGISTER_WAIT_DEVICE, callable_mp(this, &App::toggleWaitDevice));
 }
 
 void App::_process(double p_delta)
@@ -28,6 +25,8 @@ void App::_enter_tree()
 {
     // Set name
     this->set_name("App");
+    // Setup managers before creating child nodes
+    this->mInputManager = new InputManager();
     // Create child nodes recusively, they will also be own by App
     Utils::create_child_node_runtime(this, mGui, "Gui");
 }
@@ -68,9 +67,20 @@ void App::_input(const godot::Ref<godot::InputEvent> &event)
         return;
     }
 
-    // Config input device if waiting
+    // Config device if waiting
     if(this->mInputManager->configDevice(key_event->get_device())){
-        SignalManager::_get_singleton()->emit_signal(SIGNAL_CONFIG_WAIT_DEVICE_DONE);
+        SignalManager::_get_singleton().emit_signal(SIGNAL_CONFIG_WAIT_DEVICE_DONE);
+    }
+    // Config input if waiting
+    if(this->mInputManager->configInput(key_event->get_device(), key_event->get_keycode())){
+        SignalManager::_get_singleton().emit_signal(SIGNAL_CONFIG_WAIT_INPUT_DONE);
+    }
+
+    // Toggle inputs ON/OFF
+    if (key_event->is_pressed()){
+        this->mInputManager->physInputOn(key_event->get_device(), key_event->get_keycode());
+    } else {
+        this->mInputManager->physInputOff(key_event->get_device(), key_event->get_keycode());
     }
 
     // Clean up debug text
@@ -81,7 +91,7 @@ void App::_input(const godot::Ref<godot::InputEvent> &event)
     godot::String key_name = godot::OS::get_singleton()->get_keycode_string(key_event->get_keycode());
     godot::String key_device = godot::String::num_int64(key_event->get_device());
     key_info = key_action + " " + key_name + " " + key_device;
-    this->_add_debug_line(key_info);
+    this->_add_debug_text(key_info);
 
     this->_add_debug_line(std::to_string(mInputManager->getWaitDevice()).c_str());
     // Add devices to debug text

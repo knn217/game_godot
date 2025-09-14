@@ -1,3 +1,4 @@
+#include <godot_cpp/classes/os.hpp>
 #include <godot_cpp/classes/button.hpp>
 #include <godot_cpp/classes/label.hpp>
 #include <godot_cpp/classes/center_container.hpp>
@@ -11,6 +12,7 @@
 #include "input/input_data.h"
 #include "signal/define.h"
 #include "signal/signal_manager.h"
+#include "input/input_manager.h"
 #include "main_menu.h"
 
 namespace GUI{
@@ -22,7 +24,8 @@ namespace GUI{
 
     void MainMenu::_ready()
     {
-        SignalManager::_get_singleton()->connect(SIGNAL_CONFIG_WAIT_DEVICE_DONE, callable_mp(this, &MainMenu::_load_devices));
+        SignalManager::_get_singleton().connect(SIGNAL_CONFIG_WAIT_DEVICE_DONE, callable_mp(this, &MainMenu::_load_devices)); // Reload device menu when done
+        SignalManager::_get_singleton().connect(SIGNAL_CONFIG_WAIT_INPUT_DONE, callable_mp(this, &MainMenu::_reload_menu)); // Reload input menu when done
     }
 
     void MainMenu::_process(double p_delta)
@@ -187,19 +190,27 @@ namespace GUI{
             temp_label_ptr->set_text(godot::String(player.mName.c_str()));
             temp_label_ptr->set_horizontal_alignment(godot::HorizontalAlignment::HORIZONTAL_ALIGNMENT_CENTER);
         }
+
+        InputManager* input_manager = InputManager::_get_singleton_ptr();
         for (auto button : buttons){
             // [2.3] Create label for row (button)
             godot::Label *temp_label_ptr{nullptr};
             Utils::create_child_node_runtime(grid_container, temp_label_ptr, button.mName);
             temp_label_ptr->set_text(godot::String(button.mName.c_str()));
 
-            // [2.4] Create buttons for each player
+            // [2.4] Create input buttons for each player
             for (auto player : players){
                 godot::Button *temp_button_ptr{nullptr};
                 Utils::create_child_node_runtime(grid_container, temp_button_ptr, button.mName);
-                temp_button_ptr->set_text(godot::String((button.mName).c_str()));
-                // Send signal to Master Gui, which is MainMenu's parent
-                // temp_button_ptr->connect("pressed", callable_mp(this, &MainMenu::_go_to).bind(button.first));
+                godot::String input_kb_raw{""};
+                if(input_manager){
+                    InputVirt input_virtual = input_manager->inputPlay2Virt(player.mID, button.mInput);
+                    input_kb_raw += godot::OS::get_singleton()->get_keycode_string(input_virtual.second) + " | ";
+                    input_kb_raw += godot::String::num_int64(input_virtual.first); 
+                }
+                temp_button_ptr->set_toggle_mode(true);
+                temp_button_ptr->set_text(godot::String(input_kb_raw));
+                temp_button_ptr->connect("pressed", callable_mp(this, &MainMenu::_map_input).bind(player.mID, button.mInput, temp_button_ptr));
             }
         }
 
@@ -217,6 +228,7 @@ namespace GUI{
             std::uint8_t mID;
             std::string mName;
             godot::Color  mColor;
+            godot::Color  mToggleColor;
         };
         // Unload devices 1st
         this->_unload_devices();
@@ -230,35 +242,45 @@ namespace GUI{
         h_box_container_bottom->set_anchor(godot::SIDE_TOP, 0.95, true);
         h_box_container_bottom->set_anchor(godot::SIDE_BOTTOM, ANCHOR_END, true, false);
 
-        DeviceButton device_buttons[] ={{1, "kb 1", godot::Color(0, 0, 0.2)},
-                                        {2, "kb 2", godot::Color(0.2, 0, 0)}};
+        DeviceButton device_buttons[] ={{1, "kb 1", godot::Color(0, 0, 0.2), godot::Color(0, 0, 1)},
+                                        {2, "kb 2", godot::Color(0.2, 0, 0), godot::Color(1, 0, 0)}};
 
         // [3] Add device-mappers
+        InputManager* input_manager = InputManager::_get_singleton_ptr();
         for (auto device_button : device_buttons){
             godot::Button *temp_button_ptr{nullptr};
             Utils::create_child_node_runtime(h_box_container_bottom, temp_button_ptr, device_button.mName);
-            godot::Ref<godot::StyleBoxFlat> style;
-            style.instantiate();
-            style->set_bg_color(device_button.mColor);
-            temp_button_ptr->add_theme_stylebox_override("normal", style);
-            temp_button_ptr->set_text(godot::String(device_button.mName.c_str()) + ": none");
+            {
+                godot::Ref<godot::StyleBoxFlat> style;
+                style.instantiate();
+                style->set_bg_color(device_button.mColor);
+                temp_button_ptr->add_theme_stylebox_override("normal", style);
+            }
+            {
+                godot::Ref<godot::StyleBoxFlat> style;
+                style.instantiate();
+                style->set_bg_color(device_button.mToggleColor);
+                temp_button_ptr->add_theme_stylebox_override("hover", style);
+                temp_button_ptr->add_theme_stylebox_override("pressed", style);
+            }
+            godot::String device_id{""};
+            if(input_manager){ device_id = godot::String::num_int64(input_manager->deviceVirt2Phys(device_button.mID)); }
+            temp_button_ptr->set_toggle_mode(true);
+            temp_button_ptr->set_text(godot::String(device_button.mName.c_str()) + ": " + device_id);
             temp_button_ptr->connect("pressed", callable_mp(this, &MainMenu::_map_device).bind(device_button.mID, temp_button_ptr));
         }
     }
 
     void MainMenu::_map_device(std::uint8_t virt_device_id, godot::Button *button_ptr)
     {
-        // [1] make button brighter
-        godot::Ref<godot::StyleBoxFlat> style = button_ptr->get_theme_stylebox("normal", "Button");
-        if (!style.is_valid()){
-            return;
-        }
-        godot::Color color = style->get_bg_color();
-        style->set_bg_color(color * 5); // brighten the color x5
-        button_ptr->add_theme_stylebox_override("normal", style);
+        // Set the waiting device
+        InputManager::_get_singleton().toggleWaitDevice(virt_device_id);
+    }
 
-        // [2] Set the waiting device
-        SignalManager::_get_singleton()->emit_signal(SIGNAL_REGISTER_WAIT_DEVICE, virt_device_id);
+    void MainMenu::_map_input(std::uint8_t player_id, std::uint8_t virt_input_id, godot::Button *button_ptr)
+    {
+        // Set the waiting device
+        InputManager::_get_singleton().toggleWaitInput(player_id, virt_input_id);
     }
 
 }

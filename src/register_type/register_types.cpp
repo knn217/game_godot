@@ -25,8 +25,8 @@ void initialize_example_module(ModuleInitializationLevel p_level) {
 
     SignalManager* signal_manager = memnew(SignalManager);
     // App* app = memnew(App);
-    godot::Engine::get_singleton()->register_singleton(StringName("SignalManager"), SignalManager::_get_singleton());
-    // godot::Engine::get_singleton()->register_singleton(StringName("App"), App::_get_singleton());
+    godot::Engine::get_singleton()->register_singleton(StringName("SignalManager"), SignalManager::_get_singleton_ptr());
+    // godot::Engine::get_singleton()->register_singleton(StringName("App"), App::_get_singleton_ptr());
 
 }
 
@@ -37,8 +37,8 @@ void uninitialize_example_module(ModuleInitializationLevel p_level) {
 
     // godot::Engine::get_singleton()->unregister_singleton(StringName("App"));
     godot::Engine::get_singleton()->unregister_singleton(StringName("SignalManager"));
-    // memdelete(App::_get_singleton());
-    memdelete(SignalManager::_get_singleton());
+    // memdelete(App::_get_singleton_ptr());
+    memdelete(SignalManager::_get_singleton_ptr());
 }
 
 extern "C" {
