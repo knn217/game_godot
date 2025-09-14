@@ -210,7 +210,7 @@ namespace GUI{
                 }
                 temp_button_ptr->set_toggle_mode(true);
                 temp_button_ptr->set_text(godot::String(input_kb_raw));
-                temp_button_ptr->connect("pressed", callable_mp(this, &MainMenu::_map_input).bind(player.mID, button.mInput, temp_button_ptr));
+                temp_button_ptr->connect("pressed", callable_mp(this, &MainMenu::_map_input).bind(player.mID, button.mInput));
             }
         }
 
@@ -267,20 +267,22 @@ namespace GUI{
             if(input_manager){ device_id = godot::String::num_int64(input_manager->deviceVirt2Phys(device_button.mID)); }
             temp_button_ptr->set_toggle_mode(true);
             temp_button_ptr->set_text(godot::String(device_button.mName.c_str()) + ": " + device_id);
-            temp_button_ptr->connect("pressed", callable_mp(this, &MainMenu::_map_device).bind(device_button.mID, temp_button_ptr));
+            temp_button_ptr->connect("pressed", callable_mp(this, &MainMenu::_map_device).bind(device_button.mID));
         }
     }
 
-    void MainMenu::_map_device(std::uint8_t virt_device_id, godot::Button *button_ptr)
+    void MainMenu::_map_device(std::uint8_t virt_device_id)
     {
         // Set the waiting device
         InputManager::_get_singleton().toggleWaitDevice(virt_device_id);
+        godot::UtilityFunctions::print("Toggled wait device: ", godot::String::num_int64(virt_device_id));
     }
 
-    void MainMenu::_map_input(std::uint8_t player_id, std::uint8_t virt_input_id, godot::Button *button_ptr)
+    void MainMenu::_map_input(std::uint8_t player_id, std::uint8_t virt_input_id)
     {
         // Set the waiting device
         InputManager::_get_singleton().toggleWaitInput(player_id, virt_input_id);
+        godot::UtilityFunctions::print("Toggled wait input: ", godot::String::num_int64(player_id), godot::String::num_int64(virt_input_id));
     }
 
 }

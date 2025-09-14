@@ -6,7 +6,7 @@
 bool InputManager::configDevice(const DevicePhys& dev_phys)
 {
     if (-1 == this->mWaitDeviceVirt) // there is no virtual device waiting config
-    {return false;}
+        {return false;}
     this->mDeviceReader.erase_key(dev_phys); // erase the phys device's existing pair
     this->mDeviceReader.erase_value(this->mWaitDeviceVirt); // erase the waiting virt device's existing pair
     this->mDeviceReader.insert(dev_phys, this->mWaitDeviceVirt); // create a new pair from phys and waiting virt device
@@ -17,9 +17,9 @@ bool InputManager::configDevice(const DevicePhys& dev_phys)
 bool InputManager::configInput(const DevicePhys& dev_phys, const KeyPhys& key_phys)
 {
     if (e_pn == this->mWaitInputPlay.first || e_input_key_n == this->mWaitInputPlay.second) // there is no player input waiting config
-    {return false;}
+        {return false;}
     if (!this->mDeviceReader.has_key(dev_phys)) // if this physical device does not have a phys-virt map in mDeviceReader
-    {return false;}
+        {return false;}
     InputVirt input_virtual(this->mDeviceReader.get_value(dev_phys), key_phys);
     this->mInputReader.erase_key(input_virtual); // erase the old index
     this->mInputReader.erase_value(this->mWaitInputPlay); // erase the old input
@@ -30,8 +30,8 @@ bool InputManager::configInput(const DevicePhys& dev_phys, const KeyPhys& key_ph
 //----------------------------------------------------------------
 void InputManager::physInputOn(const DevicePhys& dev_phys, const KeyPhys& key_phys)
 {
-    this->configDevice(dev_phys);
-    this->configInput(dev_phys, key_phys);
+    // this->configDevice(dev_phys);
+    // this->configInput(dev_phys, key_phys);
     this->toggleInputOn(dev_phys, key_phys);
     return;
 }
@@ -45,13 +45,13 @@ void InputManager::physInputOff(const DevicePhys& dev_phys, const KeyPhys& key_p
 void InputManager::toggleInputOn(const DevicePhys& dev_phys, const KeyPhys& key_phys)
 {
     if (!this->mDeviceReader.has_key(dev_phys))
-    {return;}
+        {return;}
     InputVirt input_virtual(this->mDeviceReader.get_value(dev_phys), key_phys);
     if (!this->mInputReader.has_key(input_virtual))
-    {return;}
+        {return;}
     InputPlay input_player = this->mInputReader.get_value(input_virtual);
     if (!this->mInputActive[input_player.first])
-    {return;}
+        {return;}
     this->mToggleInput[input_player.first] |= (1u << input_player.second);
     this->updateSendFromToggle(input_player.first);
     this->updateInternalFromSend(input_player.first);
@@ -62,13 +62,13 @@ void InputManager::toggleInputOn(const DevicePhys& dev_phys, const KeyPhys& key_
 void InputManager::toggleInputOff(const DevicePhys& dev_phys, const KeyPhys& key_phys)
 {
     if (!this->mDeviceReader.has_key(dev_phys))
-    {return;}
+        {return;}
     InputVirt input_virtual(this->mDeviceReader.get_value(dev_phys), key_phys);
     if (!this->mInputReader.has_key(input_virtual))
-    {return;}
+        {return;}
     InputPlay input_player = this->mInputReader.get_value(input_virtual);
     if (!this->mInputActive[input_player.first])
-    {return;}
+        {return;}
     this->mToggleInput[input_player.first] &= ~(1u << input_player.second);
     this->updateSendFromToggle(input_player.first);
     this->updateInternalFromSend(input_player.first);

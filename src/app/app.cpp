@@ -27,6 +27,8 @@ void App::_enter_tree()
     this->set_name("App");
     // Setup managers before creating child nodes
     this->mInputManager = new InputManager();
+    this->mInputManager->setInputActive(e_p1, true);
+    this->mInputManager->setInputActive(e_p2, true);
     // Create child nodes recusively, they will also be own by App
     Utils::create_child_node_runtime(this, mGui, "Gui");
 }

@@ -45,6 +45,7 @@ public:
     void toggleWaitInput(std::uint8_t player_idx, std::uint8_t input){ this->mWaitInputPlay = InputPlay((PlayerIndex)player_idx, (InputControl)input); }
     void clearWaitDevice(){ this->mWaitDeviceVirt = -1; }
     void clearWaitInput(){ this->mWaitInputPlay = InputPlay(e_pn, e_input_key_n); }
+    void setInputActive(std::uint8_t index, bool value){ this->mInputActive[index] = value; }
     bool configDevice(const DevicePhys& dev_phys);
     bool configInput(const DevicePhys& dev_phys, const KeyPhys& key_phys);
 
@@ -69,7 +70,7 @@ public:
 private:
     // const std::endian mEndian{ std::endian::native };
     InputData mInputData{};
-    bool mInputActive[e_pn]{ true };
+    bool mInputActive[e_pn]{ false };
     InputToggle mToggleInput[e_pn]{ 0 }; // this class represent each button press as 1 bit, good for toggling by window DevicePhys but has no context.
     InputAligned mInternalInput[e_pn]{}; // this class is byte aligned, better for internal bit operations to find the context.
     InputCompressed mSendInput[e_pn]{}; // this class is only 2 bytes but carry the same context as InputAligned, better for sending than toggle input since we can skip finding context on the other end 

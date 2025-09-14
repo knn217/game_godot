@@ -36,8 +36,8 @@ namespace Utils{
         // godot::Node *owner_ptr = parent_ptr->get_tree()->get_edited_scene_root();
         godot::Node *owner_ptr = parent_ptr->get_tree()->get_current_scene();
         child_ptr->set_owner(owner_ptr);
-        godot::UtilityFunctions::print("child_name: ", child_name, "; child: ", child_ptr);
-        godot::UtilityFunctions::print("parent_name: ", parent_ptr->get_name(), "; owner: ", owner_ptr->get_name());
+        // godot::UtilityFunctions::print("child_name: ", child_name, "; child: ", child_ptr);
+        // godot::UtilityFunctions::print("parent_name: ", parent_ptr->get_name(), "; owner: ", owner_ptr->get_name());
 
         return true;
     }
