@@ -92,7 +92,10 @@ gd_build_engine(){
     fi
     # Build GDExtensions from the files in ./src
     cd $ScriptDir/dependencies/godot
-    (scons) || exit $?
+    (scons \
+        "cache_path=$ScriptDir/dependencies/godot/.scons_cache/" \
+        "redirect_build_objects=no" \
+        ) || exit $?
 
     # Dump extension API from newly built engine
     rm -rf $ScriptDir/gdextension_api
@@ -102,7 +105,10 @@ gd_build_engine(){
 
     # Build godot-cpp's static lib
     cd $ScriptDir/dependencies/godot-cpp
-    (scons_cf custom_api_file=$ScriptDir/gdextension_api/extension_api.json) || exit $?
+    (scons_cf \
+        "custom_api_file=$ScriptDir/gdextension_api/extension_api.json" \
+        "SCONS_CACHE=$ScriptDir/dependencies/godot-cpp/.scons_cache/" \
+        ) || exit $?
 }
 
 gd_build(){
@@ -112,7 +118,9 @@ gd_build(){
     # Build GDExtensions from the files in ./src
     cd $ScriptDir
     # Declare build_library=no to avoid rebuilding godot-cpp
-    scons_cf build_library=yes custom_api_file=$ScriptDir/gdextension_api/extension_api.json
+    scons_cf \
+        "build_library=yes" \
+        "custom_api_file=$ScriptDir/gdextension_api/extension_api.json"
 
     # Link the built binaries
     gd_link
