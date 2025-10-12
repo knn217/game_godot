@@ -1,5 +1,7 @@
 #pragma once
 
+#include <vector>
+
 #include <godot_cpp/classes/control.hpp>
 #include <godot_cpp/classes/button_group.hpp>
 #include <godot_cpp/classes/button.hpp>
