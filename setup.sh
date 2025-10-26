@@ -4,6 +4,7 @@ ScriptDir=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 
 CONFIG=Debug
 ENGINE=false
+DUMP=false
 BUILD=false
 RUN=false
 JOBS=1
@@ -11,6 +12,7 @@ JOBS=1
 SHORT_OPTS=\
 c:\
 e\
+d\
 b\
 r\
 a\
@@ -18,6 +20,7 @@ j:
 LONG_OPTS=\
 config:,\
 engine,\
+dump,\
 build,\
 run,\
 all,\
@@ -49,6 +52,7 @@ parse(){
         case "$1" in
             -c | --config ) CONFIG="$2"; shift 2 ;;
             -e | --engine ) ENGINE=true; shift ;;
+            -d | --dump )   DUMP=true; shift ;;
             -b | --build )  BUILD=true; shift ;;
             -r | --run )    RUN=true; shift ;;
             -a | --all )    ENGINE=true; BUILD=true; RUN=true; shift ;;
@@ -63,6 +67,7 @@ choices(){
     echo "================="
     echo "CONFIG:   $CONFIG"
     echo "ENGINE:   $ENGINE"
+    echo "DUMP:     $DUMP"
     echo "BUILD:    $BUILD"
     echo "RUN:      $RUN"
     echo "JOBS:     $JOBS"
@@ -104,6 +109,9 @@ gd_build_engine(){
         exit $RET
     fi
 
+    if [ "$DUMP" = "false" ]; then
+        return
+    fi
     # Check if need to dump extention API again
     if echo "$OUTPUT" | grep -q "is up to date"; then
         echo "Godot Engine is up-to-date, no rebuild/redump needed."
