@@ -21,6 +21,7 @@
 *.so
 *.dylib
 *.dll
+*.exp
 
 # Fortran module files
 *.mod
@@ -48,6 +49,7 @@
 .import/
 export.cfg
 export_credentials.cfg
+export_presets.cfg
 
 # Imported translations (automatically generated from CSV files)
 *.translation
@@ -70,5 +72,22 @@ symlink/
 # project folders
 **/build/
 **/export/
-.vscode/
-.vs/
+
+**/scrap.txt
+
+.out/
+out/
+cmake-build-*/
+
+.sconsign.dblite
+
+.vs/**
+!.vs/launch.vs.json
+!.vs/VSWorkspaceSettings.json
+!.vs/CMakeWorkspaceSettings.json
+
+.vscode/**
+!.vscode/c_cpp_properties.json
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/settings.json

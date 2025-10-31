@@ -1,9 +1,10 @@
 #pragma once
 
+#include <vector>
+
 #include <godot_cpp/classes/control.hpp>
 #include <godot_cpp/classes/button_group.hpp>
-#include <godot_cpp/classes/center_container.hpp>
-#include <godot_cpp/classes/v_box_container.hpp>
+#include <godot_cpp/classes/button.hpp>
 
 namespace GUI{
 
@@ -13,10 +14,7 @@ enum MenuID : std::uint8_t {
 /*       |---*/e_in_game,
 /*  |--*/e_online,
 /*  |--*/e_settings,
-/*       |---*/e_inputs_p1,
-/*       |---*/e_inputs_p2,
-/*       |---*/e_inputs_p3,
-/*       |---*/e_inputs_p4,
+/*       |---*/e_inputs,
 /*       |---*/e_audio,
 /*  |--*/e_exit,
     e_back,
@@ -33,13 +31,21 @@ public:
     void _process(double p_delta) override;
     void _enter_tree() override;
     void _go_to(std::uint8_t menu_id);
-    void _switch_menu();
-    static void _bind_methods(){}
+    static void _bind_methods(){};
 private:
     void _load_main();
     void _load_settings();
+    void _load_inputs();
+    void _load_devices(); // devices will always be available
+    void _map_device(std::uint8_t virt_device_id);
+    void _map_input(std::uint8_t player_id, std::uint8_t virt_input_id);
+    void _input_capture();
+    void _switch_menu();
+    void _reload_menu(){ this->_switch_menu(); } // Calling switch menu will reload the current menu
     void _unload_menu();
+    void _unload_devices();
     godot::Node *mParentMenu{nullptr}; // For fast unloading of all its children
+    godot::Node *mDevicesMenu{nullptr};
     std::vector<MenuID> mHistory;
 };
 }

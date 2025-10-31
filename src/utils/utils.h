@@ -1,10 +1,17 @@
 #pragma once
 
 #include <string>
+
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/node.hpp>
 #include <godot_cpp/classes/scene_tree.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
+
+#if defined(_WIN32) || defined(_WIN64)
+#include "windows/utils_win.h"
+#elif defined(__linux__)
+#include "linux/utils_linux.h"
+#endif
 
 namespace Utils{
     template <typename T>
@@ -29,8 +36,8 @@ namespace Utils{
         // godot::Node *owner_ptr = parent_ptr->get_tree()->get_edited_scene_root();
         godot::Node *owner_ptr = parent_ptr->get_tree()->get_current_scene();
         child_ptr->set_owner(owner_ptr);
-        godot::UtilityFunctions::print("child_name: ", child_name, "; child: ", child_ptr);
-        godot::UtilityFunctions::print("parent_name: ", parent_ptr->get_name(), "; owner: ", owner_ptr->get_name());
+        // godot::UtilityFunctions::print("child_name: ", child_name, "; child: ", child_ptr);
+        // godot::UtilityFunctions::print("parent_name: ", parent_ptr->get_name(), "; owner: ", owner_ptr->get_name());
 
         return true;
     }

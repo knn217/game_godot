@@ -2,3 +2,6 @@
 	path = dependencies/godot-cpp
 	url = https://github.com/godotengine/godot-cpp
 	branch = 4.4
+[submodule "dependencies/godot"]
+	path = dependencies/godot
+	url = https://github.com/knn217/godot.git

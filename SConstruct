@@ -1,7 +1,6 @@
 #!/usr/bin/env python
 import fnmatch
 import os
-import sys
 
 env = SConscript("dependencies/godot-cpp/SConstruct")
 
@@ -13,16 +12,18 @@ env = SConscript("dependencies/godot-cpp/SConstruct")
 # - CPPDEFINES are for pre-processor defines
 # - LINKFLAGS are for linking flags
 
+# Include paths
+INCLUDE = ["src/", "src/utils/"]
+
+env.Append(CPPPATH=INCLUDE)
+
 # Glob cpp files recursively
-env.Append(CPPPATH=["src/"])
 sources = []
 for root, dirnames, filenames in os.walk('src/'):
   for filename in fnmatch.filter(filenames, '*.cpp'):
     path = os.path.join(root, filename)
     print(path)
     sources.append(Glob(path))
-# sources = Glob("src/*.cpp") + Glob("src/**/*.cpp") + Glob("src/**/**/*.cpp")
-print("sources: ", sources)
 
 if env["platform"] == "macos":
     library = env.SharedLibrary(
@@ -42,10 +43,17 @@ elif env["platform"] == "ios":
             "bin/libgdexample.{}.{}.a".format(env["platform"], env["target"]),
             source=sources,
         )
+elif env["platform"] == "windows":
+    library = env.SharedLibrary(
+        "bin/libgdexample{}{}".format(env["suffix"], env["SHLIBSUFFIX"]),
+        source=sources,
+    )
 else:
     library = env.SharedLibrary(
         "bin/libgdexample{}{}".format(env["suffix"], env["SHLIBSUFFIX"]),
         source=sources,
     )
 
+# env.NoCache(library)
 Default(library)
+# """
