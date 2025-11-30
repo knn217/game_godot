@@ -3,24 +3,11 @@
 #include "input_manager.h"
 
 //----------------------------------------------------------------
-bool InputManager::configDevice(const DevicePhys& dev_phys)
-{
-    if (-1 == this->mWaitDeviceVirt) // there is no virtual device waiting config
-        {return false;}
-    this->mDeviceReader.erase_key(dev_phys); // erase the phys device's existing pair
-    this->mDeviceReader.erase_value(this->mWaitDeviceVirt); // erase the waiting virt device's existing pair
-    this->mDeviceReader.insert(dev_phys, this->mWaitDeviceVirt); // create a new pair from phys and waiting virt device
-    this->mWaitDeviceVirt = -1; // no longer waiting
-    return true;
-}
-//----------------------------------------------------------------
-bool InputManager::configInput(const DevicePhys& dev_phys, const KeyPhys& key_phys)
+bool InputManager::configInput(const DeviceID& dev_id, const KeyID& key_phys)
 {
     if (e_pn == this->mWaitInputPlay.first || e_input_key_n == this->mWaitInputPlay.second) // there is no player input waiting config
         {return false;}
-    if (!this->mDeviceReader.has_key(dev_phys)) // if this physical device does not have a phys-virt map in mDeviceReader
-        {return false;}
-    InputVirt input_virtual(this->mDeviceReader.get_value(dev_phys), key_phys);
+    InputVirt input_virtual(dev_id, key_phys);
     this->mInputReader.erase_key(input_virtual); // erase the old index
     this->mInputReader.erase_value(this->mWaitInputPlay); // erase the old input
     this->mInputReader.insert(input_virtual, this->mWaitInputPlay); // assign the new input
@@ -28,25 +15,23 @@ bool InputManager::configInput(const DevicePhys& dev_phys, const KeyPhys& key_ph
     return true;
 }
 //----------------------------------------------------------------
-void InputManager::physInputOn(const DevicePhys& dev_phys, const KeyPhys& key_phys)
+void InputManager::physInputOn(const DeviceID& dev_id, const KeyID& key_phys)
 {
-    // this->configDevice(dev_phys);
-    // this->configInput(dev_phys, key_phys);
-    this->toggleInputOn(dev_phys, key_phys);
+    // this->configDevice(dev_id);
+    // this->configInput(dev_id, key_phys);
+    this->toggleInputOn(dev_id, key_phys);
     return;
 }
 //----------------------------------------------------------------
-void InputManager::physInputOff(const DevicePhys& dev_phys, const KeyPhys& key_phys)
+void InputManager::physInputOff(const DeviceID& dev_id, const KeyID& key_phys)
 {
-    this->toggleInputOff(dev_phys, key_phys);
+    this->toggleInputOff(dev_id, key_phys);
     return;
 }
 //----------------------------------------------------------------
-void InputManager::toggleInputOn(const DevicePhys& dev_phys, const KeyPhys& key_phys)
+void InputManager::toggleInputOn(const DeviceID& dev_id, const KeyID& key_phys)
 {
-    if (!this->mDeviceReader.has_key(dev_phys))
-        {return;}
-    InputVirt input_virtual(this->mDeviceReader.get_value(dev_phys), key_phys);
+    InputVirt input_virtual(dev_id, key_phys);
     if (!this->mInputReader.has_key(input_virtual))
         {return;}
     InputPlay input_player = this->mInputReader.get_value(input_virtual);
@@ -59,11 +44,9 @@ void InputManager::toggleInputOn(const DevicePhys& dev_phys, const KeyPhys& key_
     return;
 }
 //----------------------------------------------------------------
-void InputManager::toggleInputOff(const DevicePhys& dev_phys, const KeyPhys& key_phys)
+void InputManager::toggleInputOff(const DeviceID& dev_id, const KeyID& key_phys)
 {
-    if (!this->mDeviceReader.has_key(dev_phys))
-        {return;}
-    InputVirt input_virtual(this->mDeviceReader.get_value(dev_phys), key_phys);
+    InputVirt input_virtual(dev_id, key_phys);
     if (!this->mInputReader.has_key(input_virtual))
         {return;}
     InputPlay input_player = this->mInputReader.get_value(input_virtual);

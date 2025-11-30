@@ -69,10 +69,6 @@ void App::_input(const godot::Ref<godot::InputEvent> &event)
         return;
     }
 
-    // Config device if waiting
-    if(this->mInputManager->configDevice(key_event->get_device())){
-        SignalManager::_get_singleton().emit_signal(SIGNAL_CONFIG_WAIT_DEVICE_DONE);
-    }
     // Config input if waiting
     if(this->mInputManager->configInput(key_event->get_device(), key_event->get_keycode())){
         SignalManager::_get_singleton().emit_signal(SIGNAL_CONFIG_WAIT_INPUT_DONE);
@@ -95,13 +91,6 @@ void App::_input(const godot::Ref<godot::InputEvent> &event)
     key_info = key_action + " " + key_name + " " + key_device;
     this->_add_debug_text(key_info);
 
-    this->_add_debug_line(std::to_string(mInputManager->getWaitDevice()).c_str());
-    // Add devices to debug text
-    for (DeviceVirt i = 0; i <= 2; i++){
-        std::string debug_str{std::to_string(i) + ": "};
-        debug_str += std::to_string(mInputManager->deviceVirt2Phys(i)) + " | ";
-        this->_add_debug_line(debug_str.c_str());
-    }
     // Add inputs to debug text
     for (int i = 0; i < e_pn; i++){
         std::string debug_str{std::to_string(i) + ": "};

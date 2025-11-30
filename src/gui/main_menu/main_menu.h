@@ -36,14 +36,11 @@ private:
     void _load_main();
     void _load_settings();
     void _load_inputs();
-    void _load_devices(); // devices will always be available
-    void _map_device(std::uint8_t virt_device_id);
     void _map_input(std::uint8_t player_id, std::uint8_t virt_input_id);
     void _input_capture();
     void _switch_menu();
     void _reload_menu(){ this->_switch_menu(); } // Calling switch menu will reload the current menu
     void _unload_menu();
-    void _unload_devices();
     godot::Node *mParentMenu{nullptr}; // For fast unloading of all its children
     godot::Node *mDevicesMenu{nullptr};
     std::vector<MenuID> mHistory;
