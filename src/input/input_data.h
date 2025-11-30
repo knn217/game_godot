@@ -6,7 +6,6 @@ enum PlayerIndex : std::uint8_t {
     e_p2,
     // e_p3,
     // e_p4,
-    e_p_all,
     e_pn,
 };
 enum InputControl : std::uint8_t {

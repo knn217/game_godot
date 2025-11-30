@@ -145,12 +145,10 @@ namespace GUI{
         Utils::create_child_node_runtime(center_container, v_box_container, "VBoxContainer");
         Utils::create_child_node_runtime(v_box_container, grid_container, "GridContainer");
         center_container->set_anchors_and_offsets_preset(godot::Control::PRESET_FULL_RECT);
-        grid_container->set_columns(4);
         // grid_container->add_theme_constant_override("separation", 50); // Space the columns out
 
         // [2] Create players and inputs
-        InputPlayer players[] ={{e_p_all, "Single Player"},
-                                {e_p1, "Player 1"},
+        InputPlayer players[] ={{e_p1, "Player 1"},
                                 {e_p2, "Player 2"}};
         InputButton buttons[] ={{e_input_up, "UP"},
                                 {e_input_down, "DOWN"},
@@ -171,6 +169,7 @@ namespace GUI{
         // [2.1] Create label for 1st cell, the label of input column
         godot::Label *input_ptr{nullptr};
         Utils::create_child_node_runtime(grid_container, input_ptr, "input column cell");
+        grid_container->set_columns(e_pn + 1);
         input_ptr->set_text(godot::String("INPUT"));
         for (auto player : players){
             // [2.2] Create label for each column (player)
