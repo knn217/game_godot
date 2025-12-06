@@ -59,7 +59,7 @@ else:
     )
 
 # Add cache based on build target
-# root_dir = os.path.dirname(os.path.abspath(__file__))
+print("Building for target: ", env["target"])
 cache_path = os.path.join("cache", env["target"])
 CacheDir(cache_path)
 Decider("MD5")

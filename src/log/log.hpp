@@ -1,6 +1,17 @@
 #pragma once
 
-#ifndef NDEBUG
+#if defined(DEV_ENABLED)
+    #warning "DEV_ENABLED is defined, adding log"
+    #define LOG_ENABLED
+#elif defined(DEBUG_ENABLED)
+    #warning "DEBUG_ENABLED is defined, adding log"
+    #define LOG_ENABLED
+#else
+    #warning "No flag for logging defined, this is a RELEASE build"
+#endif
+
+
+#ifdef LOG_ENABLED
     #include <cstdio>
     #include <format>
     #include <godot_cpp/variant/utility_functions.hpp>
