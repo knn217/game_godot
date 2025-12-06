@@ -1,5 +1,6 @@
 #include <godot_cpp/classes/os.hpp>
 #include <godot_cpp/classes/button.hpp>
+#include <godot_cpp/classes/button_group.hpp>
 #include <godot_cpp/classes/label.hpp>
 #include <godot_cpp/classes/center_container.hpp>
 #include <godot_cpp/classes/grid_container.hpp>
@@ -179,6 +180,9 @@ namespace GUI{
             temp_label_ptr->set_horizontal_alignment(godot::HorizontalAlignment::HORIZONTAL_ALIGNMENT_CENTER);
         }
 
+        // Buttons keep their group's ref so the group will stay alive even when out of scope.
+        // The group is freed when all buttons are destroyed
+        godot::Ref<godot::ButtonGroup> input_button_group = memnew(godot::ButtonGroup);
         InputManager* input_manager = InputManager::_get_singleton_ptr();
         for (auto button : buttons){
             // [2.3] Create label for row (button)
@@ -197,6 +201,7 @@ namespace GUI{
                     input_kb_raw += godot::String::num_int64(input_virtual.first); 
                 }
                 temp_button_ptr->set_toggle_mode(true);
+                temp_button_ptr->set_button_group(input_button_group);
                 temp_button_ptr->set_text(godot::String(input_kb_raw));
                 temp_button_ptr->connect("pressed", callable_mp(this, &MainMenu::_map_input).bind(player.mID, button.mInput));
             }
