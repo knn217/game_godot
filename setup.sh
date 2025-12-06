@@ -2,7 +2,7 @@
 
 ScriptDir=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 
-CONFIG=Debug
+CONFIG=debug
 ENGINE=false
 DUMP=false
 BUILD=false
@@ -158,9 +158,9 @@ gd_run(){
 
 scons_cf(){
     case "$CONFIG" in
-        Debug   ) (scons target=template_debug debug_symbols=yes "$@" -j$JOBS) || exit $? ;;
-        Release ) (scons target=template_release "$@" -j$JOBS) || exit $? ;;
-        * ) (scons) || exit $? ;;
+        debug | Debug     ) (scons target=template_debug debug_symbols=yes "$@" -j$JOBS) || exit $? ;;
+        release | Release ) (scons target=template_release "$@" -j$JOBS) || exit $? ;;
+        * ) echo "Invalid build config" ; exit 1 ;;
     esac
 }
 

@@ -58,6 +58,12 @@ else:
         source=sources,
     )
 
+# Add cache based on build target
+# root_dir = os.path.dirname(os.path.abspath(__file__))
+cache_path = os.path.join("cache", env["target"])
+CacheDir(cache_path)
+Decider("MD5")
+
 # env.NoCache(library)
 Default(library)
 # """
