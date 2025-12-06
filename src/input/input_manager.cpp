@@ -1,6 +1,7 @@
 #include <bitset>
 #include <fstream>
 
+#include "log/log.hpp"
 #include "define.h"
 #include "input_manager.h"
 
@@ -120,7 +121,7 @@ bool InputManager::saveConfig(std::string file_name)
 {
     std::ofstream output_file(file_name);
     if (!output_file) {
-        printf("Error: Could not save config file: %s\n", file_name.c_str());
+        DBG_LOG_STD("Error: Could not save config file: %s\n", file_name.c_str());
         return false;
     }
 
@@ -136,14 +137,14 @@ bool InputManager::loadConfig(std::string file_name)
 {
     std::ifstream input_file(file_name);
     if (!input_file.is_open()) {
-        printf("Could not load config file: %s\n", file_name.c_str());
+        DBG_LOG_STD("Could not load config file: %s\n", file_name.c_str());
         return false;
     }
 
     std::string content((std::istreambuf_iterator<char>(input_file)), std::istreambuf_iterator<char>());
     nlohmann::json json_config = nlohmann::json::parse(content, nullptr, false);
     if (json_config.is_discarded()) {
-        printf("Error: Could not parse invalid JSON file: %s\n", file_name.c_str());
+        DBG_LOG_STD("Error: Could not parse invalid JSON file: %s\n", file_name.c_str());
         return false;
     }
 

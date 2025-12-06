@@ -7,6 +7,7 @@
 #include <godot_cpp/classes/input_event_key.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
 
+#include "log/log.hpp"
 #include "signal/define.h"
 #include "signal/signal_manager.h"
 #include "utils/utils.h"
@@ -46,10 +47,10 @@ void App::_notification(int notification)
     switch (notification)
     {
     case godot::MainLoop::NOTIFICATION_APPLICATION_FOCUS_IN:
-        godot::UtilityFunctions::print("Godot gained focus");
+        DBG_LOG_GODOT("Godot gained focus");
         break;
     case godot::MainLoop::NOTIFICATION_APPLICATION_FOCUS_OUT:
-        godot::UtilityFunctions::print("Godot lost focus");
+        DBG_LOG_GODOT("Godot lost focus");
         break;
     }
 }
@@ -125,16 +126,16 @@ void App::_save_config() {
     // // Save to user://settings.cfg
     // godot::Error err = mConfigFile.save("user://settings.cfg");
     // if (err != godot::OK) {
-    //     godot::UtilityFunctions::print("Failed to save config file!");
+    //     DBG_LOG_GODOT("Failed to save config file!");
     // } else {
-    //     godot::UtilityFunctions::print("Config saved.");
+    //     DBG_LOG_GODOT("Config saved.");
     // }
 }
 
 void App::_load_config() {
     // godot::Error err = mConfigFile.load("user://settings.cfg");
     // if (err != godot::OK) {
-    //     godot::UtilityFunctions::print("No config found, using defaults.");
+    //     DBG_LOG_GODOT("No config found, using defaults.");
     //     return;
     // }
 
@@ -142,7 +143,7 @@ void App::_load_config() {
     // double volume = (double)mConfigFile.get_value("audio", "volume", 1.0);
     // godot::String player_name = (godot::String)mConfigFile.get_value("player", "name", "Default");
 
-    // godot::UtilityFunctions::print("Loaded settings: fullscreen=", fullscreen,
+    // DBG_LOG_GODOT("Loaded settings: fullscreen=", fullscreen,
     //                         ", volume=", volume,
     //                         ", name=", player_name);
 }

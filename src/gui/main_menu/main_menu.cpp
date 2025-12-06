@@ -8,6 +8,7 @@
 #include <godot_cpp/classes/h_box_container.hpp>
 #include <godot_cpp/classes/style_box_flat.hpp>
 
+#include "log/log.hpp"
 #include "utils/utils.h"
 #include "gui/define.h"
 #include "input/input_data.h"
@@ -50,7 +51,7 @@ namespace GUI{
     void MainMenu::_switch_menu()
     {
         MenuID menu_id = this->mHistory.back();
-        godot::UtilityFunctions::print("Switching to: ", menu_id);
+        DBG_LOG_GODOT("Switching to: ", menu_id);
         this->_unload_menu();
         switch(menu_id)
         {
@@ -219,7 +220,7 @@ namespace GUI{
     {
         // Set the waiting input
         InputManager::_get_singleton().toggleWaitInput(player_id, virt_input_id);
-        godot::UtilityFunctions::print("Toggled wait input: ", godot::String::num_int64(player_id), godot::String::num_int64(virt_input_id));
+        DBG_LOG_GODOT("Toggled wait input: ", godot::String::num_int64(player_id), godot::String::num_int64(virt_input_id));
     }
 
 }
