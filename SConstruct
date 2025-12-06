@@ -13,8 +13,12 @@ env = SConscript("dependencies/godot-cpp/SConstruct")
 # - LINKFLAGS are for linking flags
 
 # Include paths
-INCLUDE = ["src/", "src/utils/"]
+INCLUDE = [
+    "src/", "src/utils/",
+    "dependencies/json/include/",
+]
 
+env.Append(CXXFLAGS=["-std=c++23"])
 env.Append(CPPPATH=INCLUDE)
 
 # Glob cpp files recursively

@@ -42,7 +42,6 @@ private:
     void _reload_menu(){ this->_switch_menu(); } // Calling switch menu will reload the current menu
     void _unload_menu();
     godot::Node *mParentMenu{nullptr}; // For fast unloading of all its children
-    godot::Node *mDevicesMenu{nullptr};
     std::vector<MenuID> mHistory;
 };
 }

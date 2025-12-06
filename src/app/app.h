@@ -9,6 +9,7 @@
 #include "gui/gui.h"
 #include "thread/thread_manager.h"
 #include "input/input_manager.h"
+#include "input/define.h"
 
 class App : public godot::Node
         // , public Singleton<App>

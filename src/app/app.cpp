@@ -1,6 +1,7 @@
 #include <bitset>
 
 #include <godot_cpp/classes/os.hpp>
+#include <godot_cpp/classes/project_settings.hpp>
 #include <godot_cpp/classes/display_server.hpp>
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/input_event_key.hpp>
@@ -27,6 +28,8 @@ void App::_enter_tree()
     this->set_name("App");
     // Setup managers before creating child nodes
     this->mInputManager = new InputManager();
+    std::string input_config = godot::ProjectSettings::get_singleton()->globalize_path(SAVE_JSON__PATH).utf8().get_data();
+    this->mInputManager->loadConfig(input_config);
     this->mInputManager->setInputActive(e_p1, true);
     this->mInputManager->setInputActive(e_p2, true);
     // Create child nodes recusively, they will also be own by App
@@ -71,6 +74,8 @@ void App::_input(const godot::Ref<godot::InputEvent> &event)
 
     // Config input if waiting
     if(this->mInputManager->configInput(key_event->get_device(), key_event->get_keycode())){
+        std::string input_config = godot::ProjectSettings::get_singleton()->globalize_path(SAVE_JSON__PATH).utf8().get_data();
+        this->mInputManager->saveConfig(input_config);
         SignalManager::_get_singleton().emit_signal(SIGNAL_CONFIG_WAIT_INPUT_DONE);
     }
 

@@ -212,7 +212,7 @@ namespace GUI{
 
     void MainMenu::_map_input(std::uint8_t player_id, std::uint8_t virt_input_id)
     {
-        // Set the waiting device
+        // Set the waiting input
         InputManager::_get_singleton().toggleWaitInput(player_id, virt_input_id);
         godot::UtilityFunctions::print("Toggled wait input: ", godot::String::num_int64(player_id), godot::String::num_int64(virt_input_id));
     }

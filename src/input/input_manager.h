@@ -7,15 +7,12 @@
 
 #include <godot_cpp/classes/global_constants.hpp>
 
+#include "nlohmann/json.hpp"
+
 #include "singleton/singleton.h"
 #include "bidirectional_map.hpp"
 #include "input_data.h"
 
-/*
-For clarity, we will separate the device/key into Physical and Virtual
-- Physical: the input at raw layer (device code, key code)
-- Virtual: the input proccessed at InputManager layer (Device index, key code, player index, input control)
-*/
 //-------------------------------------------------------------------------
 using InputPlay = std::pair<PlayerIndex, InputControl>;
 //-------------------------------------------------------------------------
@@ -43,6 +40,9 @@ public:
     void physInputOn(const DeviceID& dev_id, const KeyID& key_id);
     void physInputOff(const DeviceID& dev_id, const KeyID& key_id);
 
+    bool saveConfig(std::string file_name);
+    bool loadConfig(std::string file_name);
+
     InputToggle getToggleInput(std::uint8_t index) { return (this->mToggleInput[index]); }
     InputAligned getInternalInput(std::uint8_t index) { return (this->mInternalInput[index]); }
     InputCompressed getSendInput(std::uint8_t index) { return (this->mSendInput[index]); }
@@ -62,9 +62,7 @@ private:
     InputAligned mInternalInput[e_pn]{}; // this class is byte aligned, better for internal bit operations to find the context.
     InputCompressed mSendInput[e_pn]{}; // this class is only 2 bytes but carry the same context as InputAligned, better for sending than toggle input since we can skip finding context on the other end 
     // operation chart:
-    // (window toggle input) -> (find context) -> (compress) -> (send over connection) -> (DeviceID conntext on other end)
-
-    // PlayerIndex mCurrPlayerIdx{ e_pn }; // use a current index since input is DeviceIDd by 1 thread
+    // (window toggle input) -> (find context) -> (compress) -> (send over connection) -> (DeviceID context on other end)
 
     InputPlay mWaitInputPlay{ InputPlay(e_pn, e_input_key_n) };
     InputReader mInputReader{ InputReader() };
@@ -75,4 +73,8 @@ private:
     void toggleInputOff(const DeviceID& dev_id, const KeyID& key_id);
 
     inline std::uint8_t extractBits(std::uint16_t number, std::uint8_t size, std::uint8_t pos){ return (((1 << size) - 1) & (number >> pos)); }
+
+    void to_json(nlohmann::json& json_config, const InputReader& input_reader);
+    void from_json(const nlohmann::json& json_config, InputReader& input_reader);
+
 };
