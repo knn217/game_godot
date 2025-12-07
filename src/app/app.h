@@ -4,6 +4,7 @@
 #include <godot_cpp/classes/input_event.hpp>
 #include <godot_cpp/classes/config_file.hpp>
 #include <godot_cpp/classes/file_access.hpp>
+#include <godot_cpp/classes/node3d.hpp>
 
 // #include "singleton/singleton.h"
 #include "gui/gui.h"
@@ -41,6 +42,7 @@ private:
 
     double mSignalTimer{ 0.0 };
     GUI::Gui* mGui{nullptr};
+    godot::Node3D* m3D{nullptr};
     // ThreadManager mThreadManager;
     InputManager *mInputManager{nullptr};
     godot::String mDebugStr{""};

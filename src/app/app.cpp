@@ -5,12 +5,15 @@
 #include <godot_cpp/classes/display_server.hpp>
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/input_event_key.hpp>
+#include <godot_cpp/classes/camera3d.hpp>
+#include <godot_cpp/classes/box_mesh.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
 
 #include "log/log.hpp"
 #include "signal/define.h"
 #include "signal/signal_manager.h"
 #include "utils/utils.h"
+#include "voxel/gd_mesh_data.hpp"
 #include "app.h"
 
 void App::_ready()
@@ -34,7 +37,26 @@ void App::_enter_tree()
     this->mInputManager->setInputActive(e_p1, true);
     this->mInputManager->setInputActive(e_p2, true);
     // Create child nodes recusively, they will also be own by App
-    Utils::create_child_node_runtime(this, mGui, "Gui");
+    Utils::create_child_node_runtime(this, this->mGui, "Gui");
+    Utils::create_child_node_runtime(this, this->m3D, "3D");
+
+    // Create custom mesh
+    make_chunk(this->m3D, true);
+
+    // Create cube mesh from godot
+    // MeshInstance3D* cube = nullptr;
+    // Utils::create_child_node_runtime(this->m3D, cube, "cube");
+    // Ref<BoxMesh> boxmesh;
+    // boxmesh.instantiate();          // <<<<<< IMPORTANT
+    // cube->set_mesh(boxmesh);
+    // cube->set_position(Vector3(0,0,0));
+
+    // Create camera
+    Camera3D* camera = nullptr;
+    Utils::create_child_node_runtime(this->m3D, camera, "camera3D");
+    camera->set_position(Vector3(0, 2, 5));
+    camera->look_at(Vector3(0, 0, 0));
+
 }
 
 void App::_exit_tree()
