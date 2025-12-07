@@ -1,26 +1,16 @@
 #include <bitset>
+#include <fstream>
 
+#include "log/log.hpp"
+#include "define.h"
 #include "input_manager.h"
 
 //----------------------------------------------------------------
-bool InputManager::configDevice(const DevicePhys& dev_phys)
-{
-    if (-1 == this->mWaitDeviceVirt) // there is no virtual device waiting config
-        {return false;}
-    this->mDeviceReader.erase_key(dev_phys); // erase the phys device's existing pair
-    this->mDeviceReader.erase_value(this->mWaitDeviceVirt); // erase the waiting virt device's existing pair
-    this->mDeviceReader.insert(dev_phys, this->mWaitDeviceVirt); // create a new pair from phys and waiting virt device
-    this->mWaitDeviceVirt = -1; // no longer waiting
-    return true;
-}
-//----------------------------------------------------------------
-bool InputManager::configInput(const DevicePhys& dev_phys, const KeyPhys& key_phys)
+bool InputManager::configInput(const DeviceID& dev_id, const KeyID& key_id)
 {
     if (e_pn == this->mWaitInputPlay.first || e_input_key_n == this->mWaitInputPlay.second) // there is no player input waiting config
         {return false;}
-    if (!this->mDeviceReader.has_key(dev_phys)) // if this physical device does not have a phys-virt map in mDeviceReader
-        {return false;}
-    InputVirt input_virtual(this->mDeviceReader.get_value(dev_phys), key_phys);
+    InputVirt input_virtual(dev_id, key_id);
     this->mInputReader.erase_key(input_virtual); // erase the old index
     this->mInputReader.erase_value(this->mWaitInputPlay); // erase the old input
     this->mInputReader.insert(input_virtual, this->mWaitInputPlay); // assign the new input
@@ -28,25 +18,23 @@ bool InputManager::configInput(const DevicePhys& dev_phys, const KeyPhys& key_ph
     return true;
 }
 //----------------------------------------------------------------
-void InputManager::physInputOn(const DevicePhys& dev_phys, const KeyPhys& key_phys)
+void InputManager::physInputOn(const DeviceID& dev_id, const KeyID& key_id)
 {
-    // this->configDevice(dev_phys);
-    // this->configInput(dev_phys, key_phys);
-    this->toggleInputOn(dev_phys, key_phys);
+    // this->configDevice(dev_id);
+    // this->configInput(dev_id, key_id);
+    this->toggleInputOn(dev_id, key_id);
     return;
 }
 //----------------------------------------------------------------
-void InputManager::physInputOff(const DevicePhys& dev_phys, const KeyPhys& key_phys)
+void InputManager::physInputOff(const DeviceID& dev_id, const KeyID& key_id)
 {
-    this->toggleInputOff(dev_phys, key_phys);
+    this->toggleInputOff(dev_id, key_id);
     return;
 }
 //----------------------------------------------------------------
-void InputManager::toggleInputOn(const DevicePhys& dev_phys, const KeyPhys& key_phys)
+void InputManager::toggleInputOn(const DeviceID& dev_id, const KeyID& key_id)
 {
-    if (!this->mDeviceReader.has_key(dev_phys))
-        {return;}
-    InputVirt input_virtual(this->mDeviceReader.get_value(dev_phys), key_phys);
+    InputVirt input_virtual(dev_id, key_id);
     if (!this->mInputReader.has_key(input_virtual))
         {return;}
     InputPlay input_player = this->mInputReader.get_value(input_virtual);
@@ -59,11 +47,9 @@ void InputManager::toggleInputOn(const DevicePhys& dev_phys, const KeyPhys& key_
     return;
 }
 //----------------------------------------------------------------
-void InputManager::toggleInputOff(const DevicePhys& dev_phys, const KeyPhys& key_phys)
+void InputManager::toggleInputOff(const DeviceID& dev_id, const KeyID& key_id)
 {
-    if (!this->mDeviceReader.has_key(dev_phys))
-        {return;}
-    InputVirt input_virtual(this->mDeviceReader.get_value(dev_phys), key_phys);
+    InputVirt input_virtual(dev_id, key_id);
     if (!this->mInputReader.has_key(input_virtual))
         {return;}
     InputPlay input_player = this->mInputReader.get_value(input_virtual);
@@ -106,4 +92,62 @@ std::string InputManager::getDebugStr(PlayerIndex index)
 {
     std::string debug_str = std::bitset< 16 >(this->getToggleInput(index)).to_string();
     return debug_str;
+}
+//----------------------------------------------------------------
+void InputManager::to_json(nlohmann::json& json_config, const InputReader& input_reader) {
+    nlohmann::json json_input;
+    for (int i = 0; i < e_pn; i++){
+        for (int j = 0; j < e_input_key_n; j++){
+            InputVirt input_virtual = input_reader.get_safe_key(InputPlay((PlayerIndex)i, (InputControl)j));
+            json_input[i][j][SAVE_JSON__DEV_ID] = input_virtual.first;
+            json_input[i][j][SAVE_JSON__KEY_ID] = input_virtual.second;
+        }
+    }
+    json_config = nlohmann::json{ {SAVE_JSON__INPUT_READER, json_input}};
+}
+//----------------------------------------------------------------
+void InputManager::from_json(const nlohmann::json& json_config, InputReader& input_reader) {
+    nlohmann::json json_input;
+    json_config[SAVE_JSON__INPUT_READER].get_to(json_input);
+    for (int i = 0; i < e_pn; i++){
+        for (int j = 0; j < e_input_key_n; j++){
+            InputVirt input_virtual(json_input[i][j][SAVE_JSON__DEV_ID], json_input[i][j][SAVE_JSON__KEY_ID]);
+            input_reader.insert(input_virtual, InputPlay((PlayerIndex)i, (InputControl)j));
+        }
+    }
+}
+//----------------------------------------------------------------
+bool InputManager::saveConfig(std::string file_name)
+{
+    std::ofstream output_file(file_name);
+    if (!output_file) {
+        DBG_LOG_STD("Error: Could not save config file: %s\n", file_name.c_str());
+        return false;
+    }
+
+    nlohmann::json json_config;
+    this->to_json(json_config, this->mInputReader);
+    std::string json_config_str = json_config.dump(4, ' ', true);
+    output_file.write(json_config_str.c_str(), json_config_str.length());
+    output_file.close(); // close file after saving
+    return true;
+}
+//----------------------------------------------------------------
+bool InputManager::loadConfig(std::string file_name)
+{
+    std::ifstream input_file(file_name);
+    if (!input_file.is_open()) {
+        DBG_LOG_STD("Could not load config file: %s\n", file_name.c_str());
+        return false;
+    }
+
+    std::string content((std::istreambuf_iterator<char>(input_file)), std::istreambuf_iterator<char>());
+    nlohmann::json json_config = nlohmann::json::parse(content, nullptr, false);
+    if (json_config.is_discarded()) {
+        DBG_LOG_STD("Error: Could not parse invalid JSON file: %s\n", file_name.c_str());
+        return false;
+    }
+
+    this->from_json(json_config, this->mInputReader);
+    return true;
 }

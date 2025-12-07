@@ -72,6 +72,7 @@ symlink/
 # project folders
 **/build/
 **/export/
+**/cache/
 
 **/scrap.txt
 

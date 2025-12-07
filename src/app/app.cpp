@@ -1,11 +1,13 @@
 #include <bitset>
 
 #include <godot_cpp/classes/os.hpp>
+#include <godot_cpp/classes/project_settings.hpp>
 #include <godot_cpp/classes/display_server.hpp>
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/input_event_key.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
 
+#include "log/log.hpp"
 #include "signal/define.h"
 #include "signal/signal_manager.h"
 #include "utils/utils.h"
@@ -27,6 +29,8 @@ void App::_enter_tree()
     this->set_name("App");
     // Setup managers before creating child nodes
     this->mInputManager = new InputManager();
+    std::string input_config = godot::ProjectSettings::get_singleton()->globalize_path(SAVE_JSON__PATH).utf8().get_data();
+    this->mInputManager->loadConfig(input_config);
     this->mInputManager->setInputActive(e_p1, true);
     this->mInputManager->setInputActive(e_p2, true);
     // Create child nodes recusively, they will also be own by App
@@ -43,10 +47,10 @@ void App::_notification(int notification)
     switch (notification)
     {
     case godot::MainLoop::NOTIFICATION_APPLICATION_FOCUS_IN:
-        godot::UtilityFunctions::print("Godot gained focus");
+        DBG_LOG_GODOT("Godot gained focus");
         break;
     case godot::MainLoop::NOTIFICATION_APPLICATION_FOCUS_OUT:
-        godot::UtilityFunctions::print("Godot lost focus");
+        DBG_LOG_GODOT("Godot lost focus");
         break;
     }
 }
@@ -69,12 +73,10 @@ void App::_input(const godot::Ref<godot::InputEvent> &event)
         return;
     }
 
-    // Config device if waiting
-    if(this->mInputManager->configDevice(key_event->get_device())){
-        SignalManager::_get_singleton().emit_signal(SIGNAL_CONFIG_WAIT_DEVICE_DONE);
-    }
     // Config input if waiting
     if(this->mInputManager->configInput(key_event->get_device(), key_event->get_keycode())){
+        std::string input_config = godot::ProjectSettings::get_singleton()->globalize_path(SAVE_JSON__PATH).utf8().get_data();
+        this->mInputManager->saveConfig(input_config);
         SignalManager::_get_singleton().emit_signal(SIGNAL_CONFIG_WAIT_INPUT_DONE);
     }
 
@@ -95,13 +97,6 @@ void App::_input(const godot::Ref<godot::InputEvent> &event)
     key_info = key_action + " " + key_name + " " + key_device;
     this->_add_debug_text(key_info);
 
-    this->_add_debug_line(std::to_string(mInputManager->getWaitDevice()).c_str());
-    // Add devices to debug text
-    for (DeviceVirt i = 0; i <= 2; i++){
-        std::string debug_str{std::to_string(i) + ": "};
-        debug_str += std::to_string(mInputManager->deviceVirt2Phys(i)) + " | ";
-        this->_add_debug_line(debug_str.c_str());
-    }
     // Add inputs to debug text
     for (int i = 0; i < e_pn; i++){
         std::string debug_str{std::to_string(i) + ": "};
@@ -131,16 +126,16 @@ void App::_save_config() {
     // // Save to user://settings.cfg
     // godot::Error err = mConfigFile.save("user://settings.cfg");
     // if (err != godot::OK) {
-    //     godot::UtilityFunctions::print("Failed to save config file!");
+    //     DBG_LOG_GODOT("Failed to save config file!");
     // } else {
-    //     godot::UtilityFunctions::print("Config saved.");
+    //     DBG_LOG_GODOT("Config saved.");
     // }
 }
 
 void App::_load_config() {
     // godot::Error err = mConfigFile.load("user://settings.cfg");
     // if (err != godot::OK) {
-    //     godot::UtilityFunctions::print("No config found, using defaults.");
+    //     DBG_LOG_GODOT("No config found, using defaults.");
     //     return;
     // }
 
@@ -148,7 +143,7 @@ void App::_load_config() {
     // double volume = (double)mConfigFile.get_value("audio", "volume", 1.0);
     // godot::String player_name = (godot::String)mConfigFile.get_value("player", "name", "Default");
 
-    // godot::UtilityFunctions::print("Loaded settings: fullscreen=", fullscreen,
+    // DBG_LOG_GODOT("Loaded settings: fullscreen=", fullscreen,
     //                         ", volume=", volume,
     //                         ", name=", player_name);
 }

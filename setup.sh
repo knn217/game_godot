@@ -2,7 +2,7 @@
 
 ScriptDir=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 
-CONFIG=Debug
+CONFIG=debug
 ENGINE=false
 DUMP=false
 BUILD=false
@@ -113,7 +113,7 @@ gd_build_engine(){
         return
     fi
     # Check if need to dump extention API again
-    if echo "$OUTPUT" | grep -q "is up to date"; then
+    if [[ "$OUTPUT" == *"is up to date"* && -f "$ScriptDir/gdextension_api/extension_api.json" ]]; then
         echo "Godot Engine is up-to-date, no rebuild/redump needed."
     else
         # Dump extension API from newly built engine
@@ -125,14 +125,6 @@ gd_build_engine(){
             # --dump-gdextension-interface \
             ) || exit $?
     fi
-
-    # Build godot-cpp's static lib
-    # cd $ScriptDir/dependencies/godot-cpp
-    # (scons_cf \
-    #     "custom_api_file=$ScriptDir/gdextension_api/extension_api.json" \
-    #     # "werror=yes" \
-    #     # "SCONS_CACHE=$ScriptDir/dependencies/godot-cpp/.scons_cache/" \
-    #     ) || exit $?
 }
 
 gd_build(){
@@ -166,9 +158,9 @@ gd_run(){
 
 scons_cf(){
     case "$CONFIG" in
-        Debug   ) (scons target=template_debug debug_symbols=yes "$@" -j$JOBS) || exit $? ;;
-        Release ) (scons target=template_release "$@" -j$JOBS) || exit $? ;;
-        * ) (scons) || exit $? ;;
+        debug | Debug     ) (scons target=template_debug debug_symbols=yes "$@" -j$JOBS) || exit $? ;;
+        release | Release ) (scons target=template_release "$@" -j$JOBS) || exit $? ;;
+        * ) echo "Invalid build config" ; exit 1 ;;
     esac
 }
 

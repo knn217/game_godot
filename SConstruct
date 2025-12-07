@@ -13,8 +13,12 @@ env = SConscript("dependencies/godot-cpp/SConstruct")
 # - LINKFLAGS are for linking flags
 
 # Include paths
-INCLUDE = ["src/", "src/utils/"]
+INCLUDE = [
+    "src/", "src/utils/",
+    "dependencies/json/include/",
+]
 
+env.Append(CXXFLAGS=["-std=c++23"])
 env.Append(CPPPATH=INCLUDE)
 
 # Glob cpp files recursively
@@ -53,6 +57,12 @@ else:
         "bin/libgdexample{}{}".format(env["suffix"], env["SHLIBSUFFIX"]),
         source=sources,
     )
+
+# Add cache based on build target
+print("Building for target: ", env["target"])
+cache_path = os.path.join("cache", env["target"])
+CacheDir(cache_path)
+Decider("MD5")
 
 # env.NoCache(library)
 Default(library)

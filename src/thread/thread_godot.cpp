@@ -1,10 +1,12 @@
-#include "thread_godot.h"
-
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/os.hpp>
 #include <godot_cpp/classes/time.hpp>
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
+
+#include "log/log.hpp"
+
+#include "thread_godot.h"
 
 using namespace godot;
 
@@ -43,7 +45,7 @@ ThreadGodot::~ThreadGodot() {
 }
 
 void ThreadGodot::demo_threaded_function() {
-    UtilityFunctions::print("demo_threaded_function started!");
+    DBG_LOG_GODOT("demo_threaded_function started!");
     int i = 0;
     uint64_t start = Time::get_singleton()->get_ticks_msec();
     while (Time::get_singleton()->get_ticks_msec() - start < 5000) {
@@ -51,5 +53,5 @@ void ThreadGodot::demo_threaded_function() {
         i++;
     }
 
-    UtilityFunctions::print("demo_threaded_function counted to: ", i, ".");
+    DBG_LOG_GODOT("demo_threaded_function counted to: ", i, ".");
 }
