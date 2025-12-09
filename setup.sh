@@ -153,7 +153,10 @@ gd_run(){
     if [ "$RUN" = "false" ]; then
         return
     fi
-    (bash $ScriptDir/godot.sh "$ScriptDir/godot_project/project.godot") || exit $?
+    (bash $ScriptDir/godot.sh \
+        "$ScriptDir/godot_project/project.godot" \
+        # --verbose \
+        ) || exit $?
 }
 
 scons_cf(){
