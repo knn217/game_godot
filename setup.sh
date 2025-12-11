@@ -91,23 +91,44 @@ build(){
     echo "Finished building $FOLDER"
 }
 
+sub_proc(){
+    CMD=("$@")
+
+    # Convert array → shell-safe string for script -c
+    CMD_STR="$(printf '%q ' "${CMD[@]}")"
+    echo "Running command: ($CMD_STR)"
+
+    # Run command in a different proccess to capture the terminal output
+    OUTPUT=$("${CMD[@]}" 2>&1 | tee /dev/tty)
+    # Get the original exit code of command
+    RET=${PIPESTATUS[0]}
+    # Exit on failure
+    if [[ $RET -ne 0 ]]; then
+        echo "Build failed (exit code $RET)"
+        exit $RET
+    fi
+
+}
+
 gd_build_engine(){
     if [ "$ENGINE" = "false" ]; then
         return
     fi
     # Build Godot in a different proccess to capture the terminal output
     cd $ScriptDir/dependencies/godot
-    OUTPUT=$(scons \
+    ENGINE_CAHCE_DIR="$ScriptDir/cache/engine/editor"
+    sub_proc scons \
         "redirect_build_objects=no" \
         "werror=yes" \
-        2>&1 | tee /dev/tty)
-    # Get the original exit code of scons
-    RET=${PIPESTATUS[0]}
-    # Exit if scons failed
-    if [[ $RET -ne 0 ]]; then
-        echo "Build failed (exit code $RET)"
-        exit $RET
-    fi
+        "target=editor" \
+        "production=yes" \
+        "cache_path=$ENGINE_CAHCE_DIR" \
+
+    TEMPLATE_CAHCE_DIR="$ScriptDir/cache/engine/$CONFIG"
+    sub_proc scons_cf \
+        "redirect_build_objects=no" \
+        "werror=yes" \
+        "cache_path=$TEMPLATE_CAHCE_DIR" \
 
     if [ "$DUMP" = "false" ]; then
         return
@@ -146,7 +167,9 @@ gd_build(){
 gd_link(){
     # Create symlink from the GDExtension binary to the godot project
     mkdir -p $ScriptDir/godot_project/symlink/
+    mkdir -p $ScriptDir/godot_project/symlink/export/
     (ln -sf $ScriptDir/bin/* $ScriptDir/godot_project/symlink/) || exit $?
+    (ln -sf $ScriptDir/dependencies/godot/bin/*.template_* $ScriptDir/godot_project/symlink/export/) || exit $?
 }
 
 gd_run(){
@@ -161,8 +184,8 @@ gd_run(){
 
 scons_cf(){
     case "$CONFIG" in
-        debug | Debug     ) (scons target=template_debug debug_symbols=yes "$@" -j$JOBS) || exit $? ;;
-        release | Release ) (scons target=template_release "$@" -j$JOBS) || exit $? ;;
+        debug   ) (scons target=template_debug debug_symbols=yes "$@" -j$JOBS) || exit $? ;;
+        release ) (scons target=template_release "$@" -j$JOBS) || exit $? ;;
         * ) echo "Invalid build config" ; exit 1 ;;
     esac
 }
