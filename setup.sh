@@ -117,6 +117,7 @@ gd_build_engine(){
     # Build Godot in a different proccess to capture the terminal output
     cd $ScriptDir/dependencies/godot
     ENGINE_CAHCE_DIR="$ScriptDir/cache/engine/editor"
+    mkdir -p $ENGINE_CAHCE_DIR
     sub_proc scons \
         "redirect_build_objects=no" \
         "werror=yes" \
@@ -125,6 +126,7 @@ gd_build_engine(){
         "cache_path=$ENGINE_CAHCE_DIR" \
 
     TEMPLATE_CAHCE_DIR="$ScriptDir/cache/engine/$CONFIG"
+    mkdir -p $TEMPLATE_CAHCE_DIR
     sub_proc scons_cf \
         "redirect_build_objects=no" \
         "werror=yes" \
@@ -139,7 +141,7 @@ gd_build_engine(){
     else
         # Dump extension API from newly built engine
         echo "Godot Engine was rebuilt, dumping extension API again."
-        mkdir $ScriptDir/gdextension_api
+        mkdir -p $ScriptDir/gdextension_api
         cd $ScriptDir/gdextension_api
         (bash $ScriptDir/godot.sh \
             --dump-extension-api \
