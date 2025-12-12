@@ -30,7 +30,6 @@ public:
     void _load_config();
     inline void _add_debug_text(godot::String str){ this->mDebugStr += str; }
     inline void _add_debug_line(godot::String str){ this->mDebugStr += "\n" + str; }
-    inline void _set_debug_text(godot::String str){ this->mGui->_set_debug_text(str); }
 protected:
     void submit_input_window();
     void apply_default_settings();

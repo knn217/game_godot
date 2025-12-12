@@ -20,14 +20,12 @@ void initialize_example_module(ModuleInitializationLevel p_level) {
     ClassDB::register_runtime_class<SignalManager>();
     ClassDB::register_runtime_class<App>();
     ClassDB::register_runtime_class<GUI::Gui>();
-    ClassDB::register_runtime_class<GUI::GuiDebug>();
     ClassDB::register_runtime_class<GUI::MainMenu>();
 
     SignalManager* signal_manager = memnew(SignalManager);
     // App* app = memnew(App);
-    godot::Engine::get_singleton()->register_singleton(StringName("SignalManager"), SignalManager::_get_singleton_ptr());
-    // godot::Engine::get_singleton()->register_singleton(StringName("App"), App::_get_singleton_ptr());
-
+    godot::Engine::get_singleton()->register_singleton("SignalManager", SignalManager::_get_singleton_ptr());
+    // godot::Engine::get_singleton()->register_singleton("App", App::_get_singleton_ptr());
 }
 
 void uninitialize_example_module(ModuleInitializationLevel p_level) {
@@ -35,8 +33,8 @@ void uninitialize_example_module(ModuleInitializationLevel p_level) {
         return;
     }
 
-    // godot::Engine::get_singleton()->unregister_singleton(StringName("App"));
-    godot::Engine::get_singleton()->unregister_singleton(StringName("SignalManager"));
+    // godot::Engine::get_singleton()->unregister_singleton("App");
+    godot::Engine::get_singleton()->unregister_singleton("SignalManager");
     // memdelete(App::_get_singleton_ptr());
     memdelete(SignalManager::_get_singleton_ptr());
 }

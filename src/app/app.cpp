@@ -105,7 +105,7 @@ void App::_input(const godot::Ref<godot::InputEvent> &event)
         this->_add_debug_line(debug_str.c_str());
     }
 
-    this->_set_debug_text(mDebugStr);
+    DBG_LOG_GODOT_UI(mDebugStr);
 }
 
 void App::apply_default_settings()
