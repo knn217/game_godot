@@ -18,7 +18,6 @@ INCLUDE = [
     "dependencies/json/include/",
 ]
 
-env.Append(CXXFLAGS=["-std=c++23"])
 env.Append(CPPPATH=INCLUDE)
 
 # Glob cpp files recursively
@@ -30,6 +29,7 @@ for root, dirnames, filenames in os.walk('src/'):
     sources.append(Glob(path))
 
 if env["platform"] == "macos":
+    env.Append(CXXFLAGS=["-std=c++23"])
     library = env.SharedLibrary(
         "bin/libgdexample.{}.{}.framework/libgdexample.{}.{}".format(
             env["platform"], env["target"], env["platform"], env["target"]
@@ -48,11 +48,13 @@ elif env["platform"] == "ios":
             source=sources,
         )
 elif env["platform"] == "windows":
+    env.Append(CXXFLAGS=["/std:c++latest"])
     library = env.SharedLibrary(
         "bin/libgdexample{}{}".format(env["suffix"], env["SHLIBSUFFIX"]),
         source=sources,
     )
 else:
+    env.Append(CXXFLAGS=["-std=c++23"])
     library = env.SharedLibrary(
         "bin/libgdexample{}{}".format(env["suffix"], env["SHLIBSUFFIX"]),
         source=sources,
