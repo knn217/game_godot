@@ -11,6 +11,7 @@
 #include "thread/thread_manager.h"
 #include "input/input_manager.h"
 #include "input/define.h"
+#include "voxel/define.h"
 
 class App : public godot::Node
         // , public Singleton<App>
@@ -29,6 +30,7 @@ public:
     void _input(const godot::Ref<godot::InputEvent> &event);
     void _save_config();
     void _load_config();
+    void _load_3d(CameraType camera_type);
     inline void _add_debug_text(godot::String str){ this->mDebugStr += str; }
     inline void _add_debug_line(godot::String str){ this->mDebugStr += "\n" + str; }
 protected:
