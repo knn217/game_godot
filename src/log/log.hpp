@@ -21,10 +21,10 @@
     #include <godot_cpp/classes/scene_tree.hpp>
 
     #define DBG_LOG_STD(fmt, ...) \
-        std::printf("[DEBUG] " fmt "\n", ##__VA_ARGS__);
+        std::printf("[DEBUG] " fmt, ##__VA_ARGS__);
 
     #define DBG_LOG_GODOT(fmt, ...) \
-        godot::UtilityFunctions::print("[DEBUG] " fmt "\n", ##__VA_ARGS__);
+        godot::UtilityFunctions::print("[DEBUG] " fmt, ##__VA_ARGS__);
 
     inline void log(godot::String dbg_str)
     {
