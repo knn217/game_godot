@@ -59,6 +59,7 @@ namespace GUI{
             this->_load_main();
             break;
         case e_start:
+            this->_load_start();
             break;
         case e_settings:
             this->_load_settings();
@@ -76,55 +77,87 @@ namespace GUI{
 
     void MainMenu::_unload_menu()
     {
-        if(!this->mParentMenu){
+        if(!this->mRootMenu){
             return;
         }
-        this->mParentMenu->queue_free();
-        this->mParentMenu = nullptr;
+        this->mRootMenu->queue_free();
+        this->mRootMenu = nullptr;
+    }
+
+    void MainMenu::_create_root_menu()
+    {
+        // Load root menu if not created
+        if(!this->mRootMenu){
+            Utils::create_child_node_runtime(this, this->mRootMenu, "RootMenu");
+        }
+    }
+
+    godot::Node* MainMenu::_container_center_vert()
+    {
+        // Setup centered vertical container
+        godot::CenterContainer  *center_container{nullptr};
+        godot::VBoxContainer    *v_box_container{nullptr};
+        this->_create_root_menu();
+        Utils::create_child_node_runtime(this->mRootMenu, center_container, "CenterContainer");
+        Utils::create_child_node_runtime(center_container, v_box_container, "VBoxContainer");
+        center_container->set_anchors_and_offsets_preset(godot::Control::PRESET_FULL_RECT);
+        return v_box_container;
+    }
+
+    void MainMenu::_create_back_button()
+    {
+        // Create back button
+        godot::Button *temp_back_button_ptr{nullptr};
+        this->_create_root_menu();
+        Utils::create_child_node_runtime(this->mRootMenu, temp_back_button_ptr, GUI_BACK);
+        temp_back_button_ptr->set_text(GUI_BACK);
+        temp_back_button_ptr->set_anchors_and_offsets_preset(
+            godot::Control::PRESET_TOP_RIGHT,
+            godot::Control::PRESET_MODE_KEEP_SIZE
+        );
+        // Send signal to Master Gui, which is MainMenu's parent
+        temp_back_button_ptr->connect("pressed", callable_mp(this, &MainMenu::_go_to).bind(e_back));
     }
 
     void MainMenu::_load_main()
     {
         // [1] Setup containers for centered vertical buttons
-        godot::CenterContainer  *center_container{nullptr};
-        godot::VBoxContainer    *v_box_container{nullptr};
-        Utils::create_child_node_runtime(this, this->mParentMenu, "ParentMenu");
-        Utils::create_child_node_runtime(this->mParentMenu, center_container, "CenterContainer");
-        Utils::create_child_node_runtime(center_container, v_box_container, "VBoxContainer");
-        center_container->set_anchors_and_offsets_preset(godot::Control::PRESET_FULL_RECT);
+        godot::Node *center_v_container = this->_container_center_vert();
 
         // [2] Create buttons
         MenuButton buttons[] = {{e_start, GUI_START}, {e_settings, GUI_SETTINGS}, {e_exit, GUI_EXIT}};
         for (auto button : buttons){
             godot::Button *temp_button_ptr{nullptr};
-            Utils::create_child_node_runtime(v_box_container, temp_button_ptr, button.mText);
+            Utils::create_child_node_runtime(center_v_container, temp_button_ptr, button.mText);
             temp_button_ptr->set_text(godot::String(button.mText.c_str()));
             // Send signal to Master Gui, which is MainMenu's parent
             temp_button_ptr->connect("pressed", callable_mp(this, &MainMenu::_go_to).bind(button.mMenu));
         }
     }
 
+    void MainMenu::_load_start()
+    {
+        this->_create_back_button();
+    }
+
     void MainMenu::_load_settings()
     {
         // [1] Setup containers for centered vertical buttons
-        godot::CenterContainer  *center_container{nullptr};
-        godot::VBoxContainer    *v_box_container{nullptr};
-        Utils::create_child_node_runtime(this, this->mParentMenu, "ParentMenu");
-        Utils::create_child_node_runtime(this->mParentMenu, center_container, "CenterContainer");
-        Utils::create_child_node_runtime(center_container, v_box_container, "VBoxContainer");
-        center_container->set_anchors_and_offsets_preset(godot::Control::PRESET_FULL_RECT);
+        godot::Node *center_v_container = this->_container_center_vert();
 
         // [2] Create buttons
         MenuButton buttons[] = {{e_inputs, GUI_INPUTS},
-                                {e_audio, GUI_AUDIO},
-                                {e_back, GUI_BACK}};
+                                {e_audio, GUI_AUDIO}};
         for (auto button : buttons){
             godot::Button *temp_button_ptr{nullptr};
-            Utils::create_child_node_runtime(v_box_container, temp_button_ptr, button.mText);
+            Utils::create_child_node_runtime(center_v_container, temp_button_ptr, button.mText);
             temp_button_ptr->set_text(godot::String(button.mText.c_str()));
             // Send signal to Master Gui, which is MainMenu's parent
             temp_button_ptr->connect("pressed", callable_mp(this, &MainMenu::_go_to).bind(button.mMenu));
         }
+
+        // [2] Create back button
+        this->_create_back_button();
     }
 
     void MainMenu::_load_inputs()
@@ -139,14 +172,9 @@ namespace GUI{
         };
 
         // [1] Setup containers for centered horizontal players with inputs
-        godot::CenterContainer  *center_container{nullptr};
-        godot::VBoxContainer    *v_box_container{nullptr};
+        godot::Node             *center_v_container = this->_container_center_vert();
         godot::GridContainer    *grid_container{nullptr};
-        Utils::create_child_node_runtime(this, this->mParentMenu, "ParentMenu");
-        Utils::create_child_node_runtime(this->mParentMenu, center_container, "CenterContainer");
-        Utils::create_child_node_runtime(center_container, v_box_container, "VBoxContainer");
-        Utils::create_child_node_runtime(v_box_container, grid_container, "GridContainer");
-        center_container->set_anchors_and_offsets_preset(godot::Control::PRESET_FULL_RECT);
+        Utils::create_child_node_runtime(center_v_container, grid_container, "GridContainer");
         // grid_container->add_theme_constant_override("separation", 50); // Space the columns out
 
         // [2] Create players and inputs
@@ -208,12 +236,8 @@ namespace GUI{
             }
         }
 
-        // [3] Add back button
-        godot::Button *temp_button_ptr{nullptr};
-        Utils::create_child_node_runtime(v_box_container, temp_button_ptr, GUI_BACK);
-        temp_button_ptr->set_text(GUI_BACK);
-        // Send signal to Master Gui, which is MainMenu's parent
-        temp_button_ptr->connect("pressed", callable_mp(this, &MainMenu::_go_to).bind(e_back));
+        // [3] Create back button
+        this->_create_back_button();
     }
 
     void MainMenu::_map_input(std::uint8_t player_id, std::uint8_t virt_input_id)

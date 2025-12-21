@@ -31,7 +31,11 @@ public:
     void _go_to(std::uint8_t menu_id);
     static void _bind_methods(){};
 private:
+    godot::Node* _container_center_vert();
+    void _create_root_menu();
+    void _create_back_button();
     void _load_main();
+    void _load_start();
     void _load_settings();
     void _load_inputs();
     void _map_input(std::uint8_t player_id, std::uint8_t virt_input_id);
@@ -39,7 +43,7 @@ private:
     void _switch_menu();
     void _reload_menu(){ this->_switch_menu(); } // Calling switch menu will reload the current menu
     void _unload_menu();
-    godot::Node *mParentMenu{nullptr}; // For fast unloading of all its children
+    godot::Node *mRootMenu{nullptr}; // For fast unloading of all its children
     std::vector<MenuID> mHistory;
 };
 }
