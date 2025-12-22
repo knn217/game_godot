@@ -19,6 +19,7 @@
 void App::_ready()
 {
     this->apply_default_settings();
+    SignalManager::_get_singleton().connect(SIGNAL_GO_TO_GUI, callable_mp(this, &App::_handle_gui)); // Reload input menu when done
 }
 
 void App::_process(double p_delta)
@@ -40,7 +41,7 @@ void App::_enter_tree()
     Utils::create_child_node_runtime(this, this->mGui, "Gui");
 }
 
-void App::_load_3d(CameraType camera_type)
+void App::_load_3d(std::uint8_t menu_id)
 {
     Utils::create_child_node_runtime(this, this->m3D, "3D");
 
@@ -50,12 +51,12 @@ void App::_load_3d(CameraType camera_type)
     // Create camera
     Camera3D* camera = nullptr;
     Utils::create_child_node_runtime(this->m3D, camera, "camera3D");
-    switch (camera_type)
+    switch (menu_id)
     {
-    case e_camera_orthogonal:
+    case GUI::e_ortho:
         camera->set_projection(Camera3D::ProjectionType::PROJECTION_ORTHOGONAL);
         break;
-    case e_camera_frustum:
+    case GUI::e_frustum:
         camera->set_projection(Camera3D::ProjectionType::PROJECTION_FRUSTUM);
         break;
     default:
@@ -64,9 +65,16 @@ void App::_load_3d(CameraType camera_type)
     }
     camera->set_position(Vector3(0, 2, 5));
     camera->look_at(Vector3(0, 0, 0));
-
 }
 
+void App::_unload_3d()
+{
+    if(!this->m3D){
+        return;
+    }
+    this->m3D->queue_free();
+    this->m3D = nullptr;
+}
 
 void App::_exit_tree()
 {
@@ -156,33 +164,26 @@ void App::apply_default_settings()
     engine->set_max_fps(30);
 }
 
-void App::_save_config() {
-    // Set some values
-    // mConfigFile.set_value("graphics", "fullscreen", true);
-    // mConfigFile.set_value("audio", "volume", 0.75);
-    // mConfigFile.set_value("player", "name", "Hero");
-
-    // // Save to user://settings.cfg
-    // godot::Error err = mConfigFile.save("user://settings.cfg");
-    // if (err != godot::OK) {
-    //     DBG_LOG_GODOT("Failed to save config file!");
-    // } else {
-    //     DBG_LOG_GODOT("Config saved.");
-    // }
-}
-
-void App::_load_config() {
-    // godot::Error err = mConfigFile.load("user://settings.cfg");
-    // if (err != godot::OK) {
-    //     DBG_LOG_GODOT("No config found, using defaults.");
-    //     return;
-    // }
-
-    // bool fullscreen = (bool)mConfigFile.get_value("graphics", "fullscreen", false);
-    // double volume = (double)mConfigFile.get_value("audio", "volume", 1.0);
-    // godot::String player_name = (godot::String)mConfigFile.get_value("player", "name", "Default");
-
-    // DBG_LOG_GODOT("Loaded settings: fullscreen=", fullscreen,
-    //                         ", volume=", volume,
-    //                         ", name=", player_name);
+void App::_handle_gui(std::uint8_t menu_id) {
+    switch(menu_id)
+    {
+    case GUI::MenuID::e_main:
+        break;
+    case GUI::MenuID::e_start:
+        this->_unload_3d();
+        break;
+    case GUI::MenuID::e_perspective:
+    case GUI::MenuID::e_ortho:
+    case GUI::MenuID::e_frustum:
+        this->_load_3d(menu_id);
+        break;
+    case GUI::MenuID::e_settings:
+        break;
+    case GUI::MenuID::e_inputs:
+        break;
+    case GUI::MenuID::e_back:
+        break;
+    case GUI::MenuID::e_exit:
+        break;
+    }
 }

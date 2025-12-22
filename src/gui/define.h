@@ -1,6 +1,9 @@
 #pragma once
 
 #define GUI_START           "Start"
+#define GUI_PERSPECTIVE     "3D"
+#define GUI_ORTHO           "2D"
+#define GUI_FRUSTUM         "2.5D"
 #define GUI_SETTINGS        "Settings"
 #define GUI_INPUTS          "Inputs"
 #define GUI_AUDIO           "Audio"

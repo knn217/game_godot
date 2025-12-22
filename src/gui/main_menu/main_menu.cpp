@@ -63,6 +63,11 @@ namespace GUI{
         case e_start:
             this->_load_start();
             break;
+        case e_perspective:
+        case e_ortho:
+        case e_frustum:
+            this->_load_in_game();
+            break;
         case e_settings:
             this->_load_settings();
             break;
@@ -75,6 +80,7 @@ namespace GUI{
             this->get_tree()->quit(); // Close the app
             break;
         }
+        SignalManager::_get_singleton().emit_signal(SIGNAL_GO_TO_GUI, menu_id);
     }
 
     void MainMenu::_unload_menu()
@@ -127,7 +133,9 @@ namespace GUI{
         godot::Node *center_v_container = this->_container_center_vert();
 
         // [2] Create buttons
-        MenuButton buttons[] = {{e_start, GUI_START}, {e_settings, GUI_SETTINGS}, {e_exit, GUI_EXIT}};
+        MenuButton buttons[] = {{e_start, GUI_START},
+                                {e_settings, GUI_SETTINGS},
+                                {e_exit, GUI_EXIT}};
         for (auto button : buttons){
             godot::Button *temp_button_ptr{nullptr};
             Utils::create_child_node_runtime(center_v_container, temp_button_ptr, button.mText);
@@ -138,6 +146,26 @@ namespace GUI{
     }
 
     void MainMenu::_load_start()
+    {
+        // [1] Setup containers for centered vertical buttons
+        godot::Node *center_v_container = this->_container_center_vert();
+
+        // [2] Create buttons
+        MenuButton buttons[] = {{e_perspective, GUI_PERSPECTIVE},
+                                {e_ortho, GUI_ORTHO},
+                                {e_frustum, GUI_FRUSTUM}};
+        for (auto button : buttons){
+            godot::Button *temp_button_ptr{nullptr};
+            Utils::create_child_node_runtime(center_v_container, temp_button_ptr, button.mText);
+            temp_button_ptr->set_text(godot::String(button.mText.c_str()));
+            // Send signal to Master Gui, which is MainMenu's parent
+            temp_button_ptr->connect("pressed", callable_mp(this, &MainMenu::_go_to).bind(button.mMenu));
+        }
+
+        this->_create_back_button();
+    }
+
+    void MainMenu::_load_in_game()
     {
         this->_create_back_button();
     }

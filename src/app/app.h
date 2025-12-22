@@ -11,7 +11,6 @@
 #include "thread/thread_manager.h"
 #include "input/input_manager.h"
 #include "input/define.h"
-#include "voxel/define.h"
 
 class App : public godot::Node
         // , public Singleton<App>
@@ -28,9 +27,9 @@ public:
     void _exit_tree() override;
     void _physics_process(double delta) override;
     void _input(const godot::Ref<godot::InputEvent> &event);
-    void _save_config();
-    void _load_config();
-    void _load_3d(CameraType camera_type);
+    void _handle_gui(std::uint8_t menu_id);
+    void _load_3d(std::uint8_t menu_id = GUI::e_perspective);
+    void _unload_3d();
     inline void _add_debug_text(godot::String str){ this->mDebugStr += str; }
     inline void _add_debug_line(godot::String str){ this->mDebugStr += "\n" + str; }
 protected:

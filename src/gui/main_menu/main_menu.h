@@ -9,7 +9,9 @@ namespace GUI{
 enum MenuID : std::uint8_t {
     e_main,
 /*  |--*/e_start,
-/*       |---*/e_in_game,
+/*      |--*/e_perspective,
+/*      |--*/e_ortho,
+/*      |--*/e_frustum,
 /*  |--*/e_online,
 /*  |--*/e_settings,
 /*       |---*/e_inputs,
@@ -36,6 +38,7 @@ private:
     void _create_back_button();
     void _load_main();
     void _load_start();
+    void _load_in_game();
     void _load_settings();
     void _load_inputs();
     void _map_input(std::uint8_t const &player_id, std::uint8_t const &input_id);
