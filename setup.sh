@@ -178,7 +178,14 @@ gd_run(){
     if [ "$RUN" = "false" ]; then
         return
     fi
-    (bash $ScriptDir/godot.sh \
+    local GODOT=""
+    case "$CONFIG" in
+        debug   ) GODOT=$(ls $ScriptDir/dependencies/godot/bin/godot.*.template_debug.x86_64) ;;
+        release ) GODOT=$(ls $ScriptDir/dependencies/godot/bin/godot.*.template_release.x86_64) ;;
+        editor  ) GODOT=$(ls $ScriptDir/dependencies/godot/bin/godot.*.editor.x86_64) ;;
+        * ) return ;;
+    esac
+    ($GODOT \
         "$ScriptDir/godot_project/project.godot" \
         # --verbose \
         ) || exit $?
@@ -186,8 +193,8 @@ gd_run(){
 
 scons_cf(){
     case "$CONFIG" in
-        debug   ) (scons target=template_debug debug_symbols=yes "$@" -j$JOBS) || exit $? ;;
-        release ) (scons target=template_release "$@" -j$JOBS) || exit $? ;;
+        debug | editor ) (scons target=template_debug debug_symbols=yes "$@" -j$JOBS) || exit $? ;;
+        release        ) (scons target=template_release "$@" -j$JOBS) || exit $? ;;
         * ) echo "Invalid build config" ; exit 1 ;;
     esac
 }
