@@ -38,7 +38,8 @@ private:
     void _load_start();
     void _load_settings();
     void _load_inputs();
-    void _map_input(std::uint8_t player_id, std::uint8_t virt_input_id);
+    void _map_input(std::uint8_t const &player_id, std::uint8_t const &input_id);
+    void _highlight_button(std::uint8_t const &player_id, std::uint8_t const &input_id, bool const &highlight_on = false);
     void _input_capture();
     void _switch_menu();
     void _reload_menu(){ this->_switch_menu(); } // Calling switch menu will reload the current menu

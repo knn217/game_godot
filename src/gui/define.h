@@ -6,3 +6,8 @@
 #define GUI_AUDIO           "Audio"
 #define GUI_BACK            "Back"
 #define GUI_EXIT            "Exit"
+
+#define META_PLAYER_ID      "player_id"
+#define META_INPUT_ID       "input_id"
+
+#define GROUP_UI_INPUT_BUTTONS      "input_buttons"

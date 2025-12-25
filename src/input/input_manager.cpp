@@ -20,8 +20,6 @@ bool InputManager::configInput(const DeviceID& dev_id, const KeyID& key_id)
 //----------------------------------------------------------------
 void InputManager::physInputOn(const DeviceID& dev_id, const KeyID& key_id)
 {
-    // this->configDevice(dev_id);
-    // this->configInput(dev_id, key_id);
     this->toggleInputOn(dev_id, key_id);
     return;
 }

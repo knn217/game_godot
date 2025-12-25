@@ -48,10 +48,11 @@ public:
     InputCompressed getSendInput(std::uint8_t index) { return (this->mSendInput[index]); }
     std::string getDebugStr(PlayerIndex index);
 
-    InputPlay inputVirt2Play(InputVirt virt){ return (this->mInputReader.get_safe_value(virt)); }
-    InputVirt inputPlay2Virt(InputPlay play){ return (this->mInputReader.get_safe_key(play)); }
-    InputVirt inputPlay2Virt(PlayerIndex index, InputControl control){ return (this->mInputReader.get_safe_key(InputPlay(index, control))); }
-    InputVirt inputPlay2Virt(std::uint8_t index, std::uint8_t control){ return (this->mInputReader.get_safe_key(InputPlay((PlayerIndex)index, (InputControl)control))); }
+    bool inputVirt2Play(InputPlay& ret, InputVirt virt){ ret = this->mInputReader.get_safe_value(virt); return this->mInputReader.has_key(virt); }
+    bool inputVirt2Play(InputPlay& ret, DeviceID dev_id, KeyID key_id){ return (this->inputVirt2Play(ret, InputVirt(dev_id, key_id))); }
+    bool inputPlay2Virt(InputVirt& ret, InputPlay play){ ret = this->mInputReader.get_safe_key(play); return this->mInputReader.has_value(play); }
+    bool inputPlay2Virt(InputVirt& ret, PlayerIndex index, InputControl control){ return (this->inputPlay2Virt(ret, InputPlay(index, control))); }
+    bool inputPlay2Virt(InputVirt& ret, std::uint8_t index, std::uint8_t control){ return (this->inputPlay2Virt(ret, InputPlay((PlayerIndex)index, (InputControl)control))); }
 
     std::uint8_t getInput(std::uint8_t input, std::uint8_t index){ return this->extractBits(this->mToggleInput[index], 1, input); }
 private:

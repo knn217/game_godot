@@ -83,8 +83,16 @@ void App::_input(const godot::Ref<godot::InputEvent> &event)
     // Toggle inputs ON/OFF
     if (key_event->is_pressed()){
         this->mInputManager->physInputOn(key_event->get_device(), key_event->get_keycode());
-    } else {
+        InputPlay input_virtual{};
+        if (this->mInputManager->inputVirt2Play(input_virtual, key_event->get_device(), key_event->get_keycode())) {
+            SignalManager::_get_singleton().emit_signal(SIGNAL_UI_HIGHLIGHT_INPUT, input_virtual.first, input_virtual.second, true);
+        }
+    } else if (key_event->is_released()){
         this->mInputManager->physInputOff(key_event->get_device(), key_event->get_keycode());
+        InputPlay input_virtual{};
+        if (this->mInputManager->inputVirt2Play(input_virtual, key_event->get_device(), key_event->get_keycode())) {
+            SignalManager::_get_singleton().emit_signal(SIGNAL_UI_HIGHLIGHT_INPUT, input_virtual.first, input_virtual.second, false);
+        }
     }
 
     // Clean up debug text

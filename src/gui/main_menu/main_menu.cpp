@@ -26,7 +26,9 @@ namespace GUI{
 
     void MainMenu::_ready()
     {
+        // Must reload, since there can be more than 1 changed mapping
         SignalManager::_get_singleton().connect(SIGNAL_CONFIG_WAIT_INPUT_DONE, callable_mp(this, &MainMenu::_reload_menu)); // Reload input menu when done
+        SignalManager::_get_singleton().connect(SIGNAL_UI_HIGHLIGHT_INPUT, callable_mp(this, &MainMenu::_highlight_button)); // Reload input menu when done
     }
 
     void MainMenu::_process(double p_delta)
@@ -224,14 +226,17 @@ namespace GUI{
                 godot::Button *temp_button_ptr{nullptr};
                 Utils::create_child_node_runtime(grid_container, temp_button_ptr, button.mName);
                 godot::String input_kb_raw{""};
-                if(input_manager){
-                    InputVirt input_virtual = input_manager->inputPlay2Virt(player.mID, button.mInput);
+                InputVirt input_virtual{};
+                if (input_manager->inputPlay2Virt(input_virtual, player.mID, button.mInput)) {
                     input_kb_raw += godot::OS::get_singleton()->get_keycode_string(input_virtual.second) + " | ";
-                    input_kb_raw += godot::String::num_int64(input_virtual.first); 
+                    input_kb_raw += godot::String::num_int64(input_virtual.first);
                 }
                 temp_button_ptr->set_toggle_mode(true);
-                temp_button_ptr->set_button_group(input_button_group);
-                temp_button_ptr->set_text(godot::String(input_kb_raw));
+                temp_button_ptr->set_text(input_kb_raw);
+                temp_button_ptr->set_button_group(input_button_group); // Button group for single focus
+                temp_button_ptr->add_to_group(GROUP_UI_INPUT_BUTTONS); // group for lookup
+                temp_button_ptr->set_meta(META_PLAYER_ID, player.mID);   // meta for lookup
+                temp_button_ptr->set_meta(META_INPUT_ID, button.mInput); // meta for lookup
                 temp_button_ptr->connect("pressed", callable_mp(this, &MainMenu::_map_input).bind(player.mID, button.mInput));
             }
         }
@@ -240,11 +245,46 @@ namespace GUI{
         this->_create_back_button();
     }
 
-    void MainMenu::_map_input(std::uint8_t player_id, std::uint8_t virt_input_id)
+    void MainMenu::_map_input(std::uint8_t const &player_id, std::uint8_t const &input_id)
     {
         // Set the waiting input
-        InputManager::_get_singleton().toggleWaitInput(player_id, virt_input_id);
-        DBG_LOG_GODOT("Toggled wait input: ", godot::String::num_int64(player_id), godot::String::num_int64(virt_input_id));
+        InputManager::_get_singleton().toggleWaitInput(player_id, input_id);
+        DBG_LOG_GODOT("Toggled wait input: ", godot::String::num_int64(player_id), godot::String::num_int64(input_id));
     }
 
+    void MainMenu::_highlight_button(std::uint8_t const &player_id, std::uint8_t const &input_id, bool const &highlight_on)
+    {
+        godot::TypedArray<godot::Node> input_buttons = this->get_tree()->get_nodes_in_group(GROUP_UI_INPUT_BUTTONS);
+        godot::Button *button_ptr{nullptr};
+        for (auto const &button : input_buttons){
+            godot::Button *temp_ptr = godot::Object::cast_to<godot::Button>(button);
+            std::uint8_t player = temp_ptr->get_meta(META_PLAYER_ID, e_pn);
+            std::uint8_t input = temp_ptr->get_meta(META_INPUT_ID, e_input_key_n);
+            if ((player_id == player) && (input_id == input)){
+                button_ptr = godot::Object::cast_to<godot::Button>(button);
+                break;
+            }
+        }
+
+        if (!button_ptr){ return; }
+        godot::Color color = godot::Color::from_rgba8(26, 26, 26, 153);
+        if (highlight_on){
+            switch(player_id)
+            {
+            case e_p1:
+                color = godot::Color(1, 0, 0); // red
+                break;
+            case e_p2:
+                color = godot::Color(0, 0, 1); // blue
+                break;
+            default:
+                break;
+            }
+        }
+        godot::Ref<godot::StyleBoxFlat> style = button_ptr->get_theme_stylebox("normal")->duplicate();
+        // DBG_LOG_GODOT("color: ", godot::String::num_int64(style->get_bg_color().get_r8()), godot::String::num_int64(style->get_bg_color().get_g8()), godot::String::num_int64(style->get_bg_color().get_b8()), godot::String::num_int64(style->get_bg_color().get_a8()));
+        style->set_bg_color(color);
+        button_ptr->add_theme_stylebox_override("normal", style);
+        DBG_LOG_GODOT("Highlighted input: ", godot::String::num_int64(player_id), godot::String::num_int64(input_id), godot::String::num_int64(int(highlight_on)));
+    }
 }
