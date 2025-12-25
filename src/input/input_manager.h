@@ -14,14 +14,19 @@
 #include "input_data.h"
 
 //-------------------------------------------------------------------------
-using InputPlay = std::pair<PlayerIndex, InputControl>;
-//-------------------------------------------------------------------------
+// [1] Input layer: Physical devices and key presses, same for all games
 using DeviceID = std::int32_t;
 using KeyID = godot::Key;
-using InputVirt = std::pair<DeviceID, KeyID>;
-using InputReader = BiMap<InputVirt, InputPlay>;
-//-------------------------------------------------------------------------
+using InputDevKey = std::pair<DeviceID, KeyID>;
 using InputToggle = std::uint16_t;
+//-------------------------------------------------------------------------
+// [2] Control layer: Define an input as a control concept,
+// depends on each game's definition
+using PlayerControl = std::pair<PlayerIndex, ControlEncoding>;
+//-------------------------------------------------------------------------
+// Bidirectional mapping between layer [1] and [2]
+using KeyMapControl = BiMap<InputDevKey, PlayerControl>;
+//-------------------------------------------------------------------------
 
 class InputManager : public Singleton<InputManager>
 {
@@ -29,11 +34,11 @@ public:
     InputManager(){}
     ~InputManager(){}
 
-    InputPlay getWaitInput(){ return (this->mWaitInputPlay); }
+    PlayerControl getWaitInput(){ return (this->mWaitPlayerControl); }
 
-    void toggleWaitInput(PlayerIndex player_idx, InputControl input){ this->mWaitInputPlay = InputPlay(player_idx, input); }
-    void toggleWaitInput(std::uint8_t player_idx, std::uint8_t input){ this->mWaitInputPlay = InputPlay((PlayerIndex)player_idx, (InputControl)input); }
-    void clearWaitInput(){ this->mWaitInputPlay = InputPlay(e_pn, e_input_key_n); }
+    void toggleWaitInput(PlayerIndex player_idx, ControlEncoding ctrl){ this->mWaitPlayerControl = PlayerControl(player_idx, ctrl); }
+    void toggleWaitInput(std::uint8_t player_idx, std::uint8_t ctrl){ this->mWaitPlayerControl = PlayerControl((PlayerIndex)player_idx, (ControlEncoding)ctrl); }
+    void clearWaitInput(){ this->mWaitPlayerControl = PlayerControl(e_pn, e_control__key_n); }
     void setInputActive(std::uint8_t index, bool value){ this->mInputActive[index] = value; }
     bool configInput(const DeviceID& dev_id, const KeyID& key_id);
 
@@ -48,11 +53,10 @@ public:
     InputCompressed getSendInput(std::uint8_t index) { return (this->mSendInput[index]); }
     std::string getDebugStr(PlayerIndex index);
 
-    bool inputVirt2Play(InputPlay& ret, InputVirt virt){ ret = this->mInputReader.get_safe_value(virt); return this->mInputReader.has_key(virt); }
-    bool inputVirt2Play(InputPlay& ret, DeviceID dev_id, KeyID key_id){ return (this->inputVirt2Play(ret, InputVirt(dev_id, key_id))); }
-    bool inputPlay2Virt(InputVirt& ret, InputPlay play){ ret = this->mInputReader.get_safe_key(play); return this->mInputReader.has_value(play); }
-    bool inputPlay2Virt(InputVirt& ret, PlayerIndex index, InputControl control){ return (this->inputPlay2Virt(ret, InputPlay(index, control))); }
-    bool inputPlay2Virt(InputVirt& ret, std::uint8_t index, std::uint8_t control){ return (this->inputPlay2Virt(ret, InputPlay((PlayerIndex)index, (InputControl)control))); }
+    bool Input2Ctrl(PlayerControl& ret, InputDevKey input){ ret = this->mKeyMapControl.get_safe_value(input); return this->mKeyMapControl.has_key(input); }
+    bool Input2Ctrl(PlayerControl& ret, DeviceID dev_id, KeyID key_id){ return (this->Input2Ctrl(ret, InputDevKey(dev_id, key_id))); }
+    bool Ctrl2Input(InputDevKey& ret, PlayerControl play){ ret = this->mKeyMapControl.get_safe_key(play); return this->mKeyMapControl.has_value(play); }
+    bool Ctrl2Input(InputDevKey& ret, std::uint8_t index, std::uint8_t ctrl){ return (this->Ctrl2Input(ret, PlayerControl((PlayerIndex)index, (ControlEncoding)ctrl))); }
 
     std::uint8_t getInput(std::uint8_t input, std::uint8_t index){ return this->extractBits(this->mToggleInput[index], 1, input); }
 private:
@@ -65,8 +69,8 @@ private:
     // operation chart:
     // (window toggle input) -> (find context) -> (compress) -> (send over connection) -> (DeviceID context on other end)
 
-    InputPlay mWaitInputPlay{ InputPlay(e_pn, e_input_key_n) };
-    InputReader mInputReader{ InputReader() };
+    PlayerControl mWaitPlayerControl{ PlayerControl(e_pn, e_control__key_n) };
+    KeyMapControl mKeyMapControl{ KeyMapControl() };
 
     void updateSendFromToggle(PlayerIndex index);
     void updateInternalFromSend(PlayerIndex index);
@@ -75,7 +79,7 @@ private:
 
     inline std::uint8_t extractBits(std::uint16_t number, std::uint8_t size, std::uint8_t pos){ return (((1 << size) - 1) & (number >> pos)); }
 
-    void to_json(nlohmann::json& json_config, const InputReader& input_reader);
-    void from_json(const nlohmann::json& json_config, InputReader& input_reader);
+    void to_json(nlohmann::json& json_config);
+    void from_json(const nlohmann::json& json_config);
 
 };

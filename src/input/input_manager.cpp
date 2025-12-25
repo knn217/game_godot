@@ -8,13 +8,13 @@
 //----------------------------------------------------------------
 bool InputManager::configInput(const DeviceID& dev_id, const KeyID& key_id)
 {
-    if (e_pn == this->mWaitInputPlay.first || e_input_key_n == this->mWaitInputPlay.second) // there is no player input waiting config
+    if (e_pn == this->mWaitPlayerControl.first || e_control__key_n == this->mWaitPlayerControl.second) // there is no player input waiting config
         {return false;}
-    InputVirt input_virtual(dev_id, key_id);
-    this->mInputReader.erase_key(input_virtual); // erase the old index
-    this->mInputReader.erase_value(this->mWaitInputPlay); // erase the old input
-    this->mInputReader.insert(input_virtual, this->mWaitInputPlay); // assign the new input
-    this->mWaitInputPlay = InputPlay(e_pn, e_input_key_n); // no longer waiting
+    InputDevKey input_dev_key(dev_id, key_id);
+    this->mKeyMapControl.erase_key(input_dev_key); // erase the old index
+    this->mKeyMapControl.erase_value(this->mWaitPlayerControl); // erase the old input
+    this->mKeyMapControl.insert(input_dev_key, this->mWaitPlayerControl); // assign the new input
+    this->mWaitPlayerControl = PlayerControl(e_pn, e_control__key_n); // no longer waiting
     return true;
 }
 //----------------------------------------------------------------
@@ -32,10 +32,10 @@ void InputManager::physInputOff(const DeviceID& dev_id, const KeyID& key_id)
 //----------------------------------------------------------------
 void InputManager::toggleInputOn(const DeviceID& dev_id, const KeyID& key_id)
 {
-    InputVirt input_virtual(dev_id, key_id);
-    if (!this->mInputReader.has_key(input_virtual))
+    InputDevKey input_dev_key(dev_id, key_id);
+    if (!this->mKeyMapControl.has_key(input_dev_key))
         {return;}
-    InputPlay input_player = this->mInputReader.get_value(input_virtual);
+    PlayerControl input_player = this->mKeyMapControl.get_value(input_dev_key);
     if (!this->mInputActive[input_player.first])
         {return;}
     this->mToggleInput[input_player.first] |= (1u << input_player.second);
@@ -47,10 +47,10 @@ void InputManager::toggleInputOn(const DeviceID& dev_id, const KeyID& key_id)
 //----------------------------------------------------------------
 void InputManager::toggleInputOff(const DeviceID& dev_id, const KeyID& key_id)
 {
-    InputVirt input_virtual(dev_id, key_id);
-    if (!this->mInputReader.has_key(input_virtual))
+    InputDevKey input_dev_key(dev_id, key_id);
+    if (!this->mKeyMapControl.has_key(input_dev_key))
         {return;}
-    InputPlay input_player = this->mInputReader.get_value(input_virtual);
+    PlayerControl input_player = this->mKeyMapControl.get_value(input_dev_key);
     if (!this->mInputActive[input_player.first])
         {return;}
     this->mToggleInput[input_player.first] &= ~(1u << input_player.second);
@@ -92,25 +92,27 @@ std::string InputManager::getDebugStr(PlayerIndex index)
     return debug_str;
 }
 //----------------------------------------------------------------
-void InputManager::to_json(nlohmann::json& json_config, const InputReader& input_reader) {
+void InputManager::to_json(nlohmann::json& json_config) {
     nlohmann::json json_input;
     for (int i = 0; i < e_pn; i++){
-        for (int j = 0; j < e_input_key_n; j++){
-            InputVirt input_virtual = input_reader.get_safe_key(InputPlay((PlayerIndex)i, (InputControl)j));
-            json_input[i][j][SAVE_JSON__DEV_ID] = input_virtual.first;
-            json_input[i][j][SAVE_JSON__KEY_ID] = input_virtual.second;
+        for (int j = 0; j < e_control__key_n; j++){
+            InputDevKey input_dev_key = this->mKeyMapControl.get_safe_key(PlayerControl((PlayerIndex)i, (ControlEncoding)j));
+            json_input[i][j][SAVE_JSON__DEV_ID] = input_dev_key.first;
+            json_input[i][j][SAVE_JSON__KEY_ID] = input_dev_key.second;
         }
     }
-    json_config = nlohmann::json{ {SAVE_JSON__INPUT_READER, json_input}};
+    json_config = nlohmann::json{ {SAVE_JSON__KEY_MAP_CONTROL, json_input}};
 }
 //----------------------------------------------------------------
-void InputManager::from_json(const nlohmann::json& json_config, InputReader& input_reader) {
+void InputManager::from_json(const nlohmann::json& json_config) {
     nlohmann::json json_input;
-    json_config[SAVE_JSON__INPUT_READER].get_to(json_input);
+    if (!json_config.contains(SAVE_JSON__KEY_MAP_CONTROL))
+        {return;}
+    json_config[SAVE_JSON__KEY_MAP_CONTROL].get_to(json_input);
     for (int i = 0; i < e_pn; i++){
-        for (int j = 0; j < e_input_key_n; j++){
-            InputVirt input_virtual(json_input[i][j][SAVE_JSON__DEV_ID], json_input[i][j][SAVE_JSON__KEY_ID]);
-            input_reader.insert(input_virtual, InputPlay((PlayerIndex)i, (InputControl)j));
+        for (int j = 0; j < e_control__key_n; j++){
+            InputDevKey input_dev_key(json_input[i][j][SAVE_JSON__DEV_ID], json_input[i][j][SAVE_JSON__KEY_ID]);
+            this->mKeyMapControl.insert(input_dev_key, PlayerControl((PlayerIndex)i, (ControlEncoding)j));
         }
     }
 }
@@ -124,7 +126,7 @@ bool InputManager::saveConfig(std::string file_name)
     }
 
     nlohmann::json json_config;
-    this->to_json(json_config, this->mInputReader);
+    this->to_json(json_config);
     std::string json_config_str = json_config.dump(4, ' ', true);
     output_file.write(json_config_str.c_str(), json_config_str.length());
     output_file.close(); // close file after saving
@@ -146,6 +148,6 @@ bool InputManager::loadConfig(std::string file_name)
         return false;
     }
 
-    this->from_json(json_config, this->mInputReader);
+    this->from_json(json_config);
     return true;
 }

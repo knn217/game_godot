@@ -164,7 +164,7 @@ namespace GUI{
 
     void MainMenu::_load_inputs()
     {
-        struct InputPlayer{
+        struct PlayerSlot{
             std::uint8_t mID;
             std::string  mName;
         };
@@ -180,23 +180,23 @@ namespace GUI{
         // grid_container->add_theme_constant_override("separation", 50); // Space the columns out
 
         // [2] Create players and inputs
-        InputPlayer players[] ={{e_p1, "Player 1"},
+        PlayerSlot  players[] ={{e_p1, "Player 1"},
                                 {e_p2, "Player 2"}};
-        InputButton buttons[] ={{e_input_up, "UP"},
-                                {e_input_down, "DOWN"},
-                                {e_input_m_up, "MOTION_UP"},
-                                {e_input_m_down, "MOTION DOWN"},
-                                {e_input_left, "LEFT"},
-                                {e_input_right, "RIGHT"},
-                                {e_input_m_left, "MOTION LEFT"},
-                                {e_input_m_right, "MOTION RIGHT"},
-                                {e_input_t_punch, "TRADITION PUNCH"},
-                                {e_input_t_kick, "TRADITION KICK"},
-                                {e_input_s_punch, "STRONG PUNCH"},
-                                {e_input_s_kick, "STRONG KICK"},
-                                {e_input_jump, "JUMP"},
-                                {e_input_shield, "SHIELD"},
-                                {e_input_run, "RUN"}};
+        InputButton buttons[] ={{e_control__up, "UP"},
+                                {e_control__down, "DOWN"},
+                                {e_control__m_up, "MOTION_UP"},
+                                {e_control__m_down, "MOTION DOWN"},
+                                {e_control__left, "LEFT"},
+                                {e_control__right, "RIGHT"},
+                                {e_control__m_left, "MOTION LEFT"},
+                                {e_control__m_right, "MOTION RIGHT"},
+                                {e_control__t_punch, "TRADITION PUNCH"},
+                                {e_control__t_kick, "TRADITION KICK"},
+                                {e_control__s_punch, "STRONG PUNCH"},
+                                {e_control__s_kick, "STRONG KICK"},
+                                {e_control__jump, "JUMP"},
+                                {e_control__shield, "SHIELD"},
+                                {e_control__run, "RUN"}};
 
         // [2.1] Create label for 1st cell, the label of input column
         godot::Label *input_ptr{nullptr};
@@ -226,10 +226,10 @@ namespace GUI{
                 godot::Button *temp_button_ptr{nullptr};
                 Utils::create_child_node_runtime(grid_container, temp_button_ptr, button.mName);
                 godot::String input_kb_raw{""};
-                InputVirt input_virtual{};
-                if (input_manager->inputPlay2Virt(input_virtual, player.mID, button.mInput)) {
-                    input_kb_raw += godot::OS::get_singleton()->get_keycode_string(input_virtual.second) + " | ";
-                    input_kb_raw += godot::String::num_int64(input_virtual.first);
+                InputDevKey input_dev_key{};
+                if (input_manager->Ctrl2Input(input_dev_key, player.mID, button.mInput)) {
+                    input_kb_raw += godot::OS::get_singleton()->get_keycode_string(input_dev_key.second) + " | ";
+                    input_kb_raw += godot::String::num_int64(input_dev_key.first);
                 }
                 temp_button_ptr->set_toggle_mode(true);
                 temp_button_ptr->set_text(input_kb_raw);
@@ -259,7 +259,7 @@ namespace GUI{
         for (auto const &button : input_buttons){
             godot::Button *temp_ptr = godot::Object::cast_to<godot::Button>(button);
             std::uint8_t player = temp_ptr->get_meta(META_PLAYER_ID, e_pn);
-            std::uint8_t input = temp_ptr->get_meta(META_INPUT_ID, e_input_key_n);
+            std::uint8_t input = temp_ptr->get_meta(META_INPUT_ID, e_control__key_n);
             if ((player_id == player) && (input_id == input)){
                 button_ptr = godot::Object::cast_to<godot::Button>(button);
                 break;
