@@ -3,6 +3,7 @@
 #include <vector>
 
 #include <godot_cpp/classes/control.hpp>
+#include <godot_cpp/classes/label.hpp>
 
 namespace GUI{
 
@@ -48,6 +49,7 @@ private:
     void _reload_menu(){ this->_switch_menu(); } // Calling switch menu will reload the current menu
     void _unload_menu();
     godot::Node *mRootMenu{nullptr}; // For fast unloading of all its children
+    godot::Label *mFPSCounter{nullptr};
     std::vector<MenuID> mHistory;
 };
 }

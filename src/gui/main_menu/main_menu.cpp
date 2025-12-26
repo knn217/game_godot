@@ -33,11 +33,17 @@ namespace GUI{
 
     void MainMenu::_process(double p_delta)
     {
-        
+        int fps = godot::Engine::get_singleton()->get_frames_per_second();
+        this->mFPSCounter->set_text("FPS: " + godot::String::num_int64(fps));
     }
 
     void MainMenu::_enter_tree()
     {
+        Utils::create_child_node_runtime(this, this->mFPSCounter, "FPSCounter");
+        this->mFPSCounter->set_anchors_and_offsets_preset(
+            godot::Control::PRESET_BOTTOM_LEFT,
+            godot::Control::PRESET_MODE_KEEP_SIZE
+        );
         this->set_anchors_and_offsets_preset(godot::Control::PRESET_FULL_RECT);
         this->_go_to(e_main);
     }

@@ -161,7 +161,8 @@ void App::apply_default_settings()
     godot::Engine* engine{ godot::Engine::get_singleton() };
 
     display_server->window_set_vsync_mode(godot::DisplayServer::VSYNC_DISABLED, 0); // disable vsync
-    engine->set_max_fps(30);
+    std::int32_t fps = 0;
+    engine->set_max_fps(fps); // Set FPS to 0 will uncap the FPS
 }
 
 void App::_handle_gui(std::uint8_t menu_id) {
