@@ -11,3 +11,6 @@
 [submodule "dependencies/flatbuf"]
 	path = dependencies/flatbuf
 	url = https://github.com/google/flatbuffers.git
+[submodule "dependencies/glaze"]
+	path = dependencies/glaze
+	url = https://github.com/stephenberry/glaze.git
