@@ -16,6 +16,7 @@ env = SConscript("dependencies/godot-cpp/SConstruct")
 INCLUDE = [
     "src/", "src/utils/",
     "dependencies/json/include/",
+    "dependencies/glaze/include/",
 ]
 
 env.Append(CPPPATH=INCLUDE)

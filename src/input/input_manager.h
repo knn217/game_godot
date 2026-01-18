@@ -7,7 +7,7 @@
 
 #include <godot_cpp/classes/global_constants.hpp>
 
-#include "nlohmann/json.hpp"
+#include <glaze/json/generic.hpp>
 
 #include "singleton/singleton.h"
 #include "bidirectional_map.hpp"
@@ -79,7 +79,7 @@ private:
 
     inline std::uint8_t extractBits(std::uint16_t number, std::uint8_t size, std::uint8_t pos){ return (((1 << size) - 1) & (number >> pos)); }
 
-    void to_json(nlohmann::json& json_config);
-    void from_json(const nlohmann::json& json_config);
+    void to_json(glz::generic& json_config);
+    void from_json(const glz::generic& json_config);
 
 };

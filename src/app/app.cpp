@@ -30,6 +30,7 @@ void App::_enter_tree()
     // Setup managers before creating child nodes
     this->mInputManager = new InputManager();
     std::string input_config = godot::ProjectSettings::get_singleton()->globalize_path(SAVE_JSON__PATH).utf8().get_data();
+    DBG_LOG_GODOT("Loading input config from: ", input_config.c_str());
     this->mInputManager->loadConfig(input_config);
     this->mInputManager->setInputActive(e_p1, true);
     this->mInputManager->setInputActive(e_p2, true);
@@ -39,7 +40,8 @@ void App::_enter_tree()
 
 void App::_exit_tree()
 {
-    
+    std::string input_config = godot::ProjectSettings::get_singleton()->globalize_path(SAVE_JSON__PATH).utf8().get_data();
+    this->mInputManager->saveConfig(input_config);
 }
 
 void App::_notification(int notification)
