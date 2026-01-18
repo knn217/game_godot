@@ -1,16 +1,19 @@
-#include "glaze/core/ostream_buffer.hpp"
-#include "glaze/core/istream_buffer.hpp"
-#include "glaze/core/opts.hpp"
-// #include "glaze/core/reflect.hpp"
-#include "glaze/json/write.hpp"
-#include "glaze/json/read.hpp"
-
-#include <bitset>
-#include <fstream>
-
+// Local headers
 #include "log/log.hpp"
 #include "define.h"
 #include "input_manager.h"
+
+// Dependencies
+#include <glaze/core/ostream_buffer.hpp>
+#include <glaze/core/istream_buffer.hpp>
+#include <glaze/core/opts.hpp>
+// #include <glaze/core/reflect.hpp>
+#include <glaze/json/write.hpp>
+#include <glaze/json/read.hpp>
+
+// C++ standard
+#include <bitset>
+#include <fstream>
 
 struct OptsInputJson : glz::opts {
     bool prettify = true;

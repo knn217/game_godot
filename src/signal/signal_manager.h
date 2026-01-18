@@ -1,9 +1,11 @@
 #pragma once
 
+// Local headers
+#include "singleton/singleton.h"
+
+// Dependencies
 #include <godot_cpp/classes/node.hpp>
 #include <godot_cpp/core/class_db.hpp>
-
-#include "singleton/singleton.h"
 
 class SignalManager : public godot::Node, public Singleton<SignalManager>
 {

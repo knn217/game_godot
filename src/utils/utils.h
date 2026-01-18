@@ -1,19 +1,21 @@
 #pragma once
 
-#include <string>
-
-#include <godot_cpp/classes/engine.hpp>
-#include <godot_cpp/classes/node.hpp>
-#include <godot_cpp/classes/scene_tree.hpp>
-#include <godot_cpp/variant/utility_functions.hpp>
-
+// Local headers
 #include "log/log.hpp"
-
 #if defined(_WIN32) || defined(_WIN64)
 #include "windows/utils_win.h"
 #elif defined(__linux__)
 #include "linux/utils_linux.h"
 #endif
+
+// Dependencies
+#include <godot_cpp/classes/engine.hpp>
+#include <godot_cpp/classes/node.hpp>
+#include <godot_cpp/classes/scene_tree.hpp>
+#include <godot_cpp/variant/utility_functions.hpp>
+
+// C++ standard
+#include <string>
 
 namespace Utils{
     template <typename T>

@@ -1,5 +1,11 @@
-#include <bitset>
+// Local headers
+#include "log/log.hpp"
+#include "signal/define.h"
+#include "signal/signal_manager.h"
+#include "utils/utils.h"
+#include "app.h"
 
+// Dependencies
 #include <godot_cpp/classes/os.hpp>
 #include <godot_cpp/classes/project_settings.hpp>
 #include <godot_cpp/classes/display_server.hpp>
@@ -7,11 +13,8 @@
 #include <godot_cpp/classes/input_event_key.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
 
-#include "log/log.hpp"
-#include "signal/define.h"
-#include "signal/signal_manager.h"
-#include "utils/utils.h"
-#include "app.h"
+// C++ standard
+#include <bitset>
 
 void App::_ready()
 {

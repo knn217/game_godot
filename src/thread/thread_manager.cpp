@@ -1,5 +1,5 @@
+// Local headers
 #include "thread_manager.h"
-
 
 //-------------------------------------------------------------------
 ThreadManager::ThreadManager() :

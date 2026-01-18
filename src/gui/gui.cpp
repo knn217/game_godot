@@ -1,9 +1,11 @@
-#include <godot_cpp/classes/canvas_layer.hpp>
-#include <godot_cpp/classes/control.hpp>
-
+// Local headers
 #include "utils/utils.h"
 #include "gui/define.h"
 #include "gui/gui.h"
+
+// Dependencies
+#include <godot_cpp/classes/canvas_layer.hpp>
+#include <godot_cpp/classes/control.hpp>
 
 namespace GUI{
     void Gui::_ready()

@@ -1,5 +1,8 @@
 #pragma once
+
+// C++ standard
 #include <cstdint>
+#include <type_traits>
 
 enum PlayerIndex : std::uint8_t {
     e_p1,

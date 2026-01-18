@@ -1,7 +1,10 @@
 #pragma once
 
-#include <string>
+// Local headers
 #include "input_data.h"
+
+// C++ standard
+#include <string>
 
 class MotionHandler
 {

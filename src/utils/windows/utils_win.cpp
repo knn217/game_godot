@@ -1,11 +1,13 @@
 #if defined(_WIN32) || defined(_WIN64)
 /*
+// Local headers
+#include "log/log.hpp"
+#include "utils_win.h"
+
+// C++ standard
 #include <Windows.h>
 #include <commctrl.h> // for SetWindowSubclass
 #include <iostream>
-
-#include "log/log.hpp"
-#include "utils_win.h"
 
 #define SUBCLASS_SYNC_USER_DATA_HWND    "hwnd_syncing"
 

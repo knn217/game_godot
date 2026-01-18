@@ -1,12 +1,13 @@
+// Local headers
+#include "signal/signal_manager.h"
+#include "app/app.h"
 #include "register_types.h"
 
+// Dependencies
 #include <gdextension_interface.h>
 #include <godot_cpp/core/defs.hpp>
 #include <godot_cpp/godot.hpp>
 #include <godot_cpp/classes/engine.hpp>
-
-#include "signal/signal_manager.h"
-#include "app/app.h"
 
 using namespace godot;
 

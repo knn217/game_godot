@@ -1,3 +1,14 @@
+// Local headers
+#include "log/log.hpp"
+#include "utils/utils.h"
+#include "gui/define.h"
+#include "input/input_data.h"
+#include "signal/define.h"
+#include "signal/signal_manager.h"
+#include "input/input_manager.h"
+#include "main_menu.h"
+
+// Dependencies
 #include <godot_cpp/classes/os.hpp>
 #include <godot_cpp/classes/button.hpp>
 #include <godot_cpp/classes/button_group.hpp>
@@ -7,15 +18,6 @@
 #include <godot_cpp/classes/v_box_container.hpp>
 #include <godot_cpp/classes/h_box_container.hpp>
 #include <godot_cpp/classes/style_box_flat.hpp>
-
-#include "log/log.hpp"
-#include "utils/utils.h"
-#include "gui/define.h"
-#include "input/input_data.h"
-#include "signal/define.h"
-#include "signal/signal_manager.h"
-#include "input/input_manager.h"
-#include "main_menu.h"
 
 namespace GUI{
     struct MenuButton{

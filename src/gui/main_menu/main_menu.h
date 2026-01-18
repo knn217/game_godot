@@ -1,8 +1,10 @@
 #pragma once
 
-#include <vector>
-
+// Dependencies
 #include <godot_cpp/classes/control.hpp>
+
+// C++ standard
+#include <vector>
 
 namespace GUI{
 

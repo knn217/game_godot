@@ -1,6 +1,7 @@
 #pragma once
 #if defined(_WIN32) || defined(_WIN64)
 /*
+// C++ standard
 #include <Windows.h>
 #include <string>
 

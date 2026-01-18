@@ -11,14 +11,16 @@
 #endif
 
 #ifdef LOG_ENABLED
-    #include <cstdio>
-    #include <format>
-
+    // Dependencies
     #include <godot_cpp/variant/utility_functions.hpp>
     #include <godot_cpp/classes/control.hpp>
     #include <godot_cpp/classes/label.hpp>
     #include <godot_cpp/classes/engine.hpp>
     #include <godot_cpp/classes/scene_tree.hpp>
+
+    // C++ standard
+    #include <cstdio>
+    #include <format>
 
     #define DBG_LOG_STD(fmt, ...) \
         std::printf("[DEBUG] " fmt, ##__VA_ARGS__);

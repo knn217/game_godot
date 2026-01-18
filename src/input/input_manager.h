@@ -1,17 +1,19 @@
 #pragma once
 
+// Local headers
+#include "singleton/singleton.h"
+#include "bidirectional_map.hpp"
+#include "input_data.h"
+
+// Dependencies
+#include <godot_cpp/classes/global_constants.hpp>
+#include <glaze/json/generic.hpp>
+
+// C++ standard
 #include <cstdint>
 #include <string>
 #include <algorithm>
 #include <bit>
-
-#include <godot_cpp/classes/global_constants.hpp>
-
-#include <glaze/json/generic.hpp>
-
-#include "singleton/singleton.h"
-#include "bidirectional_map.hpp"
-#include "input_data.h"
 
 //-------------------------------------------------------------------------
 // [1] Input layer: Physical devices and key presses, same for all games
