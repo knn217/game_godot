@@ -111,11 +111,15 @@ namespace GUI{
     void MainMenu::_create_back_button()
     {
         // Create back button
-        godot::Button *temp_back_button_ptr{nullptr};
+        godot::HBoxContainer    *h_box_container{nullptr};
+        godot::Button           *temp_back_button_ptr{nullptr};
         this->_create_root_menu();
-        Utils::create_child_node_runtime(this->mRootMenu, temp_back_button_ptr, GUI_BACK);
+        Utils::create_child_node_runtime(this->mRootMenu, h_box_container, "h container");
+        godot::TextureRect* temp_icon_ptr = Utils::add_icon(h_box_container, "res://resources/icons/back.png");
+        Utils::create_child_node_runtime(h_box_container, temp_back_button_ptr, GUI_BACK);
+        temp_icon_ptr->set_anchors_preset(godot::Control::PRESET_LEFT_WIDE, true);
         temp_back_button_ptr->set_text(GUI_BACK);
-        temp_back_button_ptr->set_anchors_and_offsets_preset(
+        h_box_container->set_anchors_and_offsets_preset(
             godot::Control::PRESET_TOP_RIGHT,
             godot::Control::PRESET_MODE_KEEP_SIZE
         );
@@ -129,10 +133,16 @@ namespace GUI{
         godot::Node *center_v_container = this->_container_center_vert();
 
         // [2] Create buttons
-        MenuButton buttons[] = {{e_start, GUI_START}, {e_settings, GUI_SETTINGS}, {e_exit, GUI_EXIT}};
+        MenuButton buttons[] = {{e_start, GUI_START},
+                                {e_settings, GUI_SETTINGS},
+                                {e_exit, GUI_EXIT}};
         for (auto button : buttons){
             godot::Button *temp_button_ptr{nullptr};
             Utils::create_child_node_runtime(center_v_container, temp_button_ptr, button.mText);
+            if (e_settings == button.mMenu){
+                godot::TextureRect* temp_icon_ptr = Utils::add_icon(temp_button_ptr, "res://resources/icons/gear.png");
+                temp_icon_ptr->set_anchors_preset(godot::Control::PRESET_RIGHT_WIDE, true);
+            }
             temp_button_ptr->set_text(godot::String(button.mText.c_str()));
             // Send signal to Master Gui, which is MainMenu's parent
             temp_button_ptr->connect("pressed", callable_mp(this, &MainMenu::_go_to).bind(button.mMenu));
@@ -155,6 +165,10 @@ namespace GUI{
         for (auto button : buttons){
             godot::Button *temp_button_ptr{nullptr};
             Utils::create_child_node_runtime(center_v_container, temp_button_ptr, button.mText);
+            if (e_inputs == button.mMenu){
+                godot::TextureRect* temp_icon_ptr = Utils::add_icon(temp_button_ptr, "res://resources/icons/keyboard.png");
+                temp_icon_ptr->set_anchors_preset(godot::Control::PRESET_RIGHT_WIDE, true);
+            }
             temp_button_ptr->set_text(godot::String(button.mText.c_str()));
             // Send signal to Master Gui, which is MainMenu's parent
             temp_button_ptr->connect("pressed", callable_mp(this, &MainMenu::_go_to).bind(button.mMenu));

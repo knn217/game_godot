@@ -19,6 +19,7 @@ public:
     void _notification(int notification);
     static void _bind_methods(){}
 private:
+    void _set_theme();
     MainMenu *mMainMenu{nullptr};
 };
 }
