@@ -19,12 +19,24 @@
 // [1] Input layer: Physical devices and key presses, same for all games
 using DeviceID = std::int32_t;
 using KeyID = godot::Key;
-using InputDevKey = std::pair<DeviceID, KeyID>;
 using InputToggle = std::uint16_t;
+struct InputDevKey{
+    DeviceID    mDevId{};
+    KeyID       mKeyId{};
+};
+inline bool operator==(InputDevKey const &_x, InputDevKey const &_y){ return _x.mDevId == _y.mDevId && _x.mKeyId == _y.mKeyId; }
+inline bool operator< (InputDevKey const &_x, InputDevKey const &_y){ return _x.mDevId < _y.mDevId || (!(_y.mDevId < _x.mDevId) && _x.mKeyId < _y.mKeyId); }
+inline bool operator> (InputDevKey const &_x, InputDevKey const &_y){ return _y < _x; }
 //-------------------------------------------------------------------------
 // [2] Control layer: Define an input as a control concept,
 // depends on each game's definition
-using PlayerControl = std::pair<PlayerIndex, ControlEncoding>;
+struct PlayerControl{
+    PlayerIndex     mPlayer{};
+    ControlEncoding mControl{};
+};
+inline bool operator==(PlayerControl const &_x, PlayerControl const &_y){ return _x.mPlayer == _y.mPlayer && _x.mControl == _y.mControl; }
+inline bool operator< (PlayerControl const &_x, PlayerControl const &_y){ return _x.mPlayer < _y.mPlayer || (!(_y.mPlayer < _x.mPlayer) && _x.mControl < _y.mControl); }
+inline bool operator> (PlayerControl const &_x, PlayerControl const &_y){ return _y < _x; }
 //-------------------------------------------------------------------------
 // Bidirectional mapping between layer [1] and [2]
 using KeyMapControl = BiMap<InputDevKey, PlayerControl>;

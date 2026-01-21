@@ -90,13 +90,13 @@ void App::_input(const godot::Ref<godot::InputEvent> &event)
         this->mInputManager->physInputOn(key_event->get_device(), key_event->get_keycode());
         PlayerControl player_ctrl{};
         if (this->mInputManager->Input2Ctrl(player_ctrl, key_event->get_device(), key_event->get_keycode())) {
-            SignalManager::_get_singleton().emit_signal(SIGNAL_UI_HIGHLIGHT_INPUT, player_ctrl.first, player_ctrl.second, true);
+            SignalManager::_get_singleton().emit_signal(SIGNAL_UI_HIGHLIGHT_INPUT, player_ctrl.mPlayer, player_ctrl.mControl, true);
         }
     } else if (key_event->is_released()){
         this->mInputManager->physInputOff(key_event->get_device(), key_event->get_keycode());
         PlayerControl player_ctrl{};
         if (this->mInputManager->Input2Ctrl(player_ctrl, key_event->get_device(), key_event->get_keycode())) {
-            SignalManager::_get_singleton().emit_signal(SIGNAL_UI_HIGHLIGHT_INPUT, player_ctrl.first, player_ctrl.second, false);
+            SignalManager::_get_singleton().emit_signal(SIGNAL_UI_HIGHLIGHT_INPUT, player_ctrl.mPlayer, player_ctrl.mControl, false);
         }
     }
 

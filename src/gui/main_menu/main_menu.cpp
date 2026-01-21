@@ -244,8 +244,8 @@ namespace GUI{
                 godot::String input_kb_raw{""};
                 InputDevKey input_dev_key{};
                 if (input_manager->Ctrl2Input(input_dev_key, player.mID, button.mInput)) {
-                    input_kb_raw += godot::OS::get_singleton()->get_keycode_string(input_dev_key.second) + " | ";
-                    input_kb_raw += godot::String::num_int64(input_dev_key.first);
+                    input_kb_raw += godot::OS::get_singleton()->get_keycode_string(input_dev_key.mKeyId) + " | ";
+                    input_kb_raw += godot::String::num_int64(input_dev_key.mDevId);
                 }
                 temp_button_ptr->set_toggle_mode(true);
                 temp_button_ptr->set_text(input_kb_raw);

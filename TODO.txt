@@ -1,4 +1,3 @@
-- Input manager use structs instead of std::pair, for clear context
 - Add voxel engine
 - Add multi-lang
 

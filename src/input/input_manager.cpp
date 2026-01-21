@@ -25,7 +25,7 @@ struct OptsInputJson : glz::opts {
 //----------------------------------------------------------------
 bool InputManager::configInput(const DeviceID& dev_id, const KeyID& key_id)
 {
-    if (e_pn == this->mWaitPlayerControl.first || e_control__key_n == this->mWaitPlayerControl.second) // there is no player input waiting config
+    if (e_pn == this->mWaitPlayerControl.mPlayer || e_control__key_n == this->mWaitPlayerControl.mControl) // there is no player input waiting config
         {return false;}
     InputDevKey input_dev_key(dev_id, key_id);
     this->mKeyMapControl.erase_key(input_dev_key); // erase the old index
@@ -53,12 +53,12 @@ void InputManager::toggleInputOn(const DeviceID& dev_id, const KeyID& key_id)
     if (!this->mKeyMapControl.has_key(input_dev_key))
         {return;}
     PlayerControl input_player = this->mKeyMapControl.get_value(input_dev_key);
-    if (!this->mInputActive[input_player.first])
+    if (!this->mInputActive[input_player.mPlayer])
         {return;}
-    this->mToggleInput[input_player.first] |= (1u << input_player.second);
-    this->updateSendFromToggle(input_player.first);
-    this->updateInternalFromSend(input_player.first);
-    // this->updateSavedFromSend(input_player.first);
+    this->mToggleInput[input_player.mPlayer] |= (1u << input_player.mControl);
+    this->updateSendFromToggle(input_player.mPlayer);
+    this->updateInternalFromSend(input_player.mPlayer);
+    // this->updateSavedFromSend(input_player.mPlayer);
     return;
 }
 //----------------------------------------------------------------
@@ -68,12 +68,12 @@ void InputManager::toggleInputOff(const DeviceID& dev_id, const KeyID& key_id)
     if (!this->mKeyMapControl.has_key(input_dev_key))
         {return;}
     PlayerControl input_player = this->mKeyMapControl.get_value(input_dev_key);
-    if (!this->mInputActive[input_player.first])
+    if (!this->mInputActive[input_player.mPlayer])
         {return;}
-    this->mToggleInput[input_player.first] &= ~(1u << input_player.second);
-    this->updateSendFromToggle(input_player.first);
-    this->updateInternalFromSend(input_player.first);
-    // this->updateSavedFromSend(input_player.first);
+    this->mToggleInput[input_player.mPlayer] &= ~(1u << input_player.mControl);
+    this->updateSendFromToggle(input_player.mPlayer);
+    this->updateInternalFromSend(input_player.mPlayer);
+    // this->updateSavedFromSend(input_player.mPlayer);
     return;
 }
 //----------------------------------------------------------------
@@ -113,8 +113,8 @@ void InputManager::to_json(glz::generic& json_config) {
     for (int i = 0; i < e_pn; i++){
         for (int j = 0; j < e_control__key_n; j++){
             InputDevKey input_dev_key = this->mKeyMapControl.get_safe_key(PlayerControl((PlayerIndex)i, (ControlEncoding)j));
-            json_config[SAVE_JSON__KEY_MAP_CONTROL][std::to_string(i)][std::to_string(j)][SAVE_JSON__DEV_ID] = input_dev_key.first;
-            json_config[SAVE_JSON__KEY_MAP_CONTROL][std::to_string(i)][std::to_string(j)][SAVE_JSON__KEY_ID] = input_dev_key.second;
+            json_config[SAVE_JSON__KEY_MAP_CONTROL][std::to_string(i)][std::to_string(j)][SAVE_JSON__DEV_ID] = input_dev_key.mDevId;
+            json_config[SAVE_JSON__KEY_MAP_CONTROL][std::to_string(i)][std::to_string(j)][SAVE_JSON__KEY_ID] = input_dev_key.mKeyId;
         }
     }
 }
