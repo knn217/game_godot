@@ -119,18 +119,28 @@ gd_build_engine(){
     ENGINE_CAHCE_DIR="$ScriptDir/cache/engine/editor"
     mkdir -p $ENGINE_CAHCE_DIR
     sub_proc scons \
+        "--config=force" \
+        "--implicit-deps-changed" \
+        "-j$JOBS" \
         "redirect_build_objects=no" \
         "werror=yes" \
         "target=editor" \
         "production=yes" \
+        "disable_path_overrides=no" \
         "cache_path=$ENGINE_CAHCE_DIR" \
+        "cache_limit=2048"  # limit cache to 2GB
 
     TEMPLATE_CAHCE_DIR="$ScriptDir/cache/engine/$CONFIG"
     mkdir -p $TEMPLATE_CAHCE_DIR
     sub_proc scons_cf \
+        "--config=force" \
+        "--implicit-deps-changed" \
+        "-j$JOBS" \
         "redirect_build_objects=no" \
         "werror=yes" \
+        "disable_path_overrides=no" \
         "cache_path=$TEMPLATE_CAHCE_DIR" \
+        "cache_limit=2048"  # limit cache to 2GB
 
     if [ "$DUMP" = "false" ]; then
         return
@@ -158,6 +168,9 @@ gd_build(){
     cd $ScriptDir
     # Declare build_library=no to avoid rebuilding godot-cpp
     scons_cf \
+        "--config=force" \
+        "--implicit-deps-changed" \
+        "-j$JOBS" \
         "build_library=yes" \
         "custom_api_file=$ScriptDir/gdextension_api/extension_api.json" \
         # "werror=yes" \
@@ -178,13 +191,31 @@ gd_run(){
     if [ "$RUN" = "false" ]; then
         return
     fi
-    local GODOT=""
+    local PATTERNS
     case "$CONFIG" in
-        debug   ) GODOT=$(ls $ScriptDir/dependencies/godot/bin/godot.*.template_debug.x86_64) ;;
-        release ) GODOT=$(ls $ScriptDir/dependencies/godot/bin/godot.*.template_release.x86_64) ;;
-        editor  ) GODOT=$(ls $ScriptDir/dependencies/godot/bin/godot.*.editor.x86_64) ;;
-        * ) return ;;
+        debug) PATTERNS=(
+            "$ScriptDir/dependencies/godot/bin/godot."*.template_debug.x86_64
+            "$ScriptDir/dependencies/godot/bin/godot."*.template_debug.x86_64.exe
+        );;
+        release) PATTERNS=(
+            "$ScriptDir/dependencies/godot/bin/godot."*.template_release.x86_64
+            "$ScriptDir/dependencies/godot/bin/godot."*.template_release.x86_64.exe
+        );;
+        editor) PATTERNS=(
+            "$ScriptDir/dependencies/godot/bin/godot."*.editor.x86_64
+            "$ScriptDir/dependencies/godot/bin/godot."*.editor.x86_64.exe
+        );;
+        *) return;;
     esac
+
+    local GODOT=""
+    for bin in "${PATTERNS[@]}"; do
+        if [ -f "$bin" ]; then
+            GODOT="$bin"
+            break
+        fi
+    done
+
     ($GODOT \
         "$ScriptDir/godot_project/project.godot" \
         # --verbose \
@@ -193,8 +224,8 @@ gd_run(){
 
 scons_cf(){
     case "$CONFIG" in
-        debug | editor ) (scons target=template_debug debug_symbols=yes "$@" -j$JOBS) || exit $? ;;
-        release        ) (scons target=template_release "$@" -j$JOBS) || exit $? ;;
+        debug | editor ) (scons target=template_debug debug_symbols=yes -j$JOBS "$@" ) || exit $? ;;
+        release        ) (scons target=template_release -j$JOBS "$@" ) || exit $? ;;
         * ) echo "Invalid build config" ; exit 1 ;;
     esac
 }
