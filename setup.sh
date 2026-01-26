@@ -76,7 +76,7 @@ choices(){
 
 submodule(){
     cd $ScriptDir
-    # git submodule update --init --recursive
+    git submodule update --init --recursive
 }
 
 build(){
