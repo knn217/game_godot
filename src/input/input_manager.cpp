@@ -1,7 +1,8 @@
 // Local headers
-#include "log/log.hpp"
 #include "define.h"
 #include "input_manager.h"
+#include "utils/utils.h"
+#include "log/log.hpp"
 
 // Dependencies
 #include <glaze/core/ostream_buffer.hpp>
@@ -134,6 +135,10 @@ void InputManager::from_json(const glz::generic& json_config) {
 //----------------------------------------------------------------
 bool InputManager::saveConfig(std::string file_name)
 {
+    if (!Utils::create_parent_path(file_name)) {
+        DBG_LOG_STD("Error: Could not create path for config file: %s\n", file_name.c_str());
+        return false;
+    }
     std::ofstream output_file(file_name);
     if (!output_file) {
         DBG_LOG_STD("Error: Could not save config file: %s\n", file_name.c_str());
