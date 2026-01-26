@@ -115,7 +115,7 @@ namespace GUI{
         godot::Button           *temp_back_button_ptr{nullptr};
         this->_create_root_menu();
         Utils::create_child_node_runtime(this->mRootMenu, h_box_container, "h container");
-        godot::TextureRect* temp_icon_ptr = Utils::add_icon(h_box_container, "res://resources/icons/back.png");
+        godot::TextureRect* temp_icon_ptr = Utils::add_icon(h_box_container, RESOURCE_BACK_ICON);
         Utils::create_child_node_runtime(h_box_container, temp_back_button_ptr, GUI_BACK);
         temp_icon_ptr->set_anchors_preset(godot::Control::PRESET_LEFT_WIDE, true);
         temp_back_button_ptr->set_text(GUI_BACK);
@@ -140,7 +140,7 @@ namespace GUI{
             godot::Button *temp_button_ptr{nullptr};
             Utils::create_child_node_runtime(center_v_container, temp_button_ptr, button.mText);
             if (e_settings == button.mMenu){
-                godot::TextureRect* temp_icon_ptr = Utils::add_icon(temp_button_ptr, "res://resources/icons/gear.png");
+                godot::TextureRect* temp_icon_ptr = Utils::add_icon(temp_button_ptr, RESOURCE_GEAR_ICON);
                 temp_icon_ptr->set_anchors_preset(godot::Control::PRESET_RIGHT_WIDE, true);
             }
             temp_button_ptr->set_text(godot::String(button.mText.c_str()));
@@ -166,7 +166,7 @@ namespace GUI{
             godot::Button *temp_button_ptr{nullptr};
             Utils::create_child_node_runtime(center_v_container, temp_button_ptr, button.mText);
             if (e_inputs == button.mMenu){
-                godot::TextureRect* temp_icon_ptr = Utils::add_icon(temp_button_ptr, "res://resources/icons/keyboard.png");
+                godot::TextureRect* temp_icon_ptr = Utils::add_icon(temp_button_ptr, RESOURCE_KEYBOARD_ICON);
                 temp_icon_ptr->set_anchors_preset(godot::Control::PRESET_RIGHT_WIDE, true);
             }
             temp_button_ptr->set_text(godot::String(button.mText.c_str()));
