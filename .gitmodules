@@ -14,3 +14,6 @@
 [submodule "dependencies/glaze"]
 	path = dependencies/glaze
 	url = https://github.com/stephenberry/glaze.git
+[submodule "dependencies/mio"]
+	path = dependencies/mio
+	url = https://github.com/vimpunk/mio.git
