@@ -136,12 +136,12 @@ void InputManager::from_json(const glz::generic& json_config) {
 bool InputManager::saveConfig(std::string file_name)
 {
     if (!Utils::create_parent_path(file_name)) {
-        DBG_LOG_STD("Error: Could not create path for config file: %s\n", file_name.c_str());
+        DBG_LOG_STD_PRINTF("Error: Could not create path for config file: %s\n", file_name.c_str());
         return false;
     }
     std::ofstream output_file(file_name);
     if (!output_file) {
-        DBG_LOG_STD("Error: Could not save config file: %s\n", file_name.c_str());
+        DBG_LOG_STD_PRINTF("Error: Could not save config file: %s\n", file_name.c_str());
         return false;
     }
     glz::generic json_config;
@@ -149,9 +149,9 @@ bool InputManager::saveConfig(std::string file_name)
     glz::basic_ostream_buffer<std::ofstream> output_buffer(output_file);
     auto error = glz::write<OptsInputJson{.prettify = true}>(json_config, output_buffer);
     if (error) {
-        DBG_LOG_STD("Error: Could not write JSON file: %s\n", file_name.c_str());
+        DBG_LOG_STD_PRINTF("Error: Could not write JSON file: %s\n", file_name.c_str());
         // std::string descriptive_error = glz::format_error(error, output_buffer);
-        // DBG_LOG_STD("Error: %s\n", descriptive_error.c_str());
+        // DBG_LOG_STD_PRINTF("Error: %s\n", descriptive_error.c_str());
         return false;
     }
     return true;
@@ -161,16 +161,16 @@ bool InputManager::loadConfig(std::string file_name)
 {
     std::ifstream input_file(file_name);
     if (!input_file.good()) {
-        DBG_LOG_STD("Could not load config file: %s\n", file_name.c_str());
+        DBG_LOG_STD_PRINTF("Could not load config file: %s\n", file_name.c_str());
         return false;
     }
     glz::generic json_config;
     glz::basic_istream_buffer<std::ifstream> input_buffer(input_file);
     auto error = glz::read_json(json_config, input_buffer);
     if (error) {
-        DBG_LOG_STD("Error: Could not parse invalid JSON file: %s\n", file_name.c_str());
+        DBG_LOG_STD_PRINTF("Error: Could not parse invalid JSON file: %s\n", file_name.c_str());
         // std::string descriptive_error = glz::format_error(error, input_buffer);
-        // DBG_LOG_STD("Error: %s\n", descriptive_error.c_str());
+        // DBG_LOG_STD_PRINTF("Error: %s\n", descriptive_error.c_str());
         return false;
     }
     this->from_json(json_config);

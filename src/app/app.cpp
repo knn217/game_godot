@@ -1,9 +1,10 @@
 // Local headers
+#include "app.h"
 #include "log/log.hpp"
 #include "signal/define.h"
 #include "signal/signal_manager.h"
 #include "utils/utils.h"
-#include "app.h"
+#include "language/language.h"
 
 // Dependencies
 #include <godot_cpp/classes/os.hpp>
@@ -32,18 +33,26 @@ void App::_enter_tree()
     this->set_name("App");
     // Setup managers before creating child nodes
     this->mInputManager = new InputManager();
-    std::string input_config = godot::ProjectSettings::get_singleton()->globalize_path(SAVE_JSON__PATH).utf8().get_data();
+    std::string input_config = GLOBALIZE_GD_PATH(SAVE_JSON__PATH);
     DBG_LOG_GODOT("Loading input config from: ", input_config.c_str());
     this->mInputManager->loadConfig(input_config);
     this->mInputManager->setInputActive(e_p1, true);
     this->mInputManager->setInputActive(e_p2, true);
+
+    // Setup language manager for localization
+    this->mLangManager = new LanguageManager();
+    // Fisrt thing to do is prepare the default languagepack
+    mLangManager->_lang_export_flatbuf(GLOBALIZE_GD_PATH(FILE__JSON_LANG_DEFAULT), GLOBALIZE_GD_PATH(FILE__BIN_LANG_DEFAULT));
+    mLangManager->_load_mmap(GLOBALIZE_GD_PATH(FILE__BIN_LANG_DEFAULT));
+    DBG_LOG_STD_COUT(mLangManager->_get_entry(e_ntry__gui_online) << "\n");
+
     // Create child nodes recusively, they will also be own by App
     Utils::create_child_node_runtime(this, mGui, "Gui");
 }
 
 void App::_exit_tree()
 {
-    std::string input_config = godot::ProjectSettings::get_singleton()->globalize_path(SAVE_JSON__PATH).utf8().get_data();
+    std::string input_config = GLOBALIZE_GD_PATH(SAVE_JSON__PATH);
     this->mInputManager->saveConfig(input_config);
 }
 
@@ -80,7 +89,7 @@ void App::_input(const godot::Ref<godot::InputEvent> &event)
 
     // Config input if waiting
     if(this->mInputManager->configInput(key_event->get_device(), key_event->get_keycode())){
-        std::string input_config = godot::ProjectSettings::get_singleton()->globalize_path(SAVE_JSON__PATH).utf8().get_data();
+        std::string input_config = GLOBALIZE_GD_PATH(SAVE_JSON__PATH);
         this->mInputManager->saveConfig(input_config);
         SignalManager::_get_singleton().emit_signal(SIGNAL_CONFIG_WAIT_INPUT_DONE);
     }

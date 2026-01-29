@@ -27,6 +27,8 @@
 #include <string>
 #include <filesystem>
 
+#define GLOBALIZE_GD_PATH(path)   godot::ProjectSettings::get_singleton()->globalize_path(path).utf8().get_data()
+
 namespace Utils{
     template <typename T>
     bool create_child_node_runtime(godot::Node* const parent_ptr, T* &child_ptr, std::string const &name)

@@ -31,6 +31,7 @@ main(){
     choices
     submodule
     gd_build_engine
+    build_flatBuffer
     gd_build
     gd_run
     choices
@@ -77,18 +78,6 @@ choices(){
 submodule(){
     cd $ScriptDir
     git submodule update --init --recursive
-}
-
-build(){
-    local FOLDER=$1
-    shift
-
-    cd "$FOLDER"
-    mkdir -p "build/$CONFIG"
-    echo "Building $FOLDER ..."
-    (cmake -S . -B "./build/$CONFIG" -DCMAKE_BUILD_TYPE=$CONFIG $@) || exit $?
-    (cmake --build "./build/$CONFIG" --config $CONFIG -j $JOBS) || exit $?
-    echo "Finished building $FOLDER"
 }
 
 sub_proc(){
@@ -158,6 +147,30 @@ gd_build_engine(){
             # --dump-gdextension-interface \
             ) || exit $?
     fi
+}
+
+build_flatBuffer(){
+    if [ "$BUILD" = "false" ]; then
+        return
+    fi
+    echo "Building flatbuffer ..."
+
+    CMAKE_CONFIG=Release
+    # Build the flatc binary for compiling the flatbuffer header
+    mkdir ./build/${CMAKE_CONFIG}
+    cd $ScriptDir/dependencies/flatbuf/build/${CMAKE_CONFIG}
+    cmake -S ../.. -B . -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=${CMAKE_CONFIG} || \
+    cmake -S ../.. -B . -G "Visual Studio 17 2022" -DCMAKE_BUILD_TYPE=${CMAKE_CONFIG} || \
+    exit $?
+    make -j ${JOBS}
+
+    # Run flatc compiler on the flatbuffer data file
+    $ScriptDir/dependencies/flatbuf/build/Release/flatc \
+        --cpp \
+        -o $ScriptDir/src/language/generated/ \
+        $ScriptDir/src/language/language.fbs
+
+    echo "Finished building flatbuffer"
 }
 
 gd_build(){

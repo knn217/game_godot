@@ -21,9 +21,13 @@
     // C++ standard
     #include <cstdio>
     #include <format>
+    #include <iostream>
 
-    #define DBG_LOG_STD(fmt, ...) \
+    #define DBG_LOG_STD_PRINTF(fmt, ...) \
         std::printf("[DEBUG] " fmt, ##__VA_ARGS__);
+
+    #define DBG_LOG_STD_COUT(...) \
+        do { std::cout << "[DEBUG] " << __VA_ARGS__; } while (0)
 
     #define DBG_LOG_GODOT(fmt, ...) \
         godot::UtilityFunctions::print("[DEBUG] " fmt, ##__VA_ARGS__);
@@ -59,7 +63,8 @@
     #define EMPTY_FUNCTION_CALL(...) \
         do {} while (0)
 
-    #define DBG_LOG_STD           EMPTY_FUNCTION_CALL
+    #define DBG_LOG_STD_PRINTF    EMPTY_FUNCTION_CALL
+    #define DBG_LOG_STD_COUT      EMPTY_FUNCTION_CALL
     #define DBG_LOG_GODOT         EMPTY_FUNCTION_CALL
     #define DBG_LOG_GODOT_UI      EMPTY_FUNCTION_CALL
 #endif

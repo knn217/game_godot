@@ -1,4 +1,5 @@
 // Local headers
+#include "main_menu.h"
 #include "log/log.hpp"
 #include "utils/utils.h"
 #include "gui/define.h"
@@ -6,7 +7,7 @@
 #include "signal/define.h"
 #include "signal/signal_manager.h"
 #include "input/input_manager.h"
-#include "main_menu.h"
+#include "language/language.h"
 
 // Dependencies
 #include <godot_cpp/classes/os.hpp>
@@ -22,8 +23,8 @@
 namespace GUI{
     struct MenuButton{
         // This button type is for switching to a different menu
-        MenuID      mMenu;
-        std::string mText;
+        MenuID          mMenuId;
+        LanguageEntry   mTextId;
     };
 
     void MainMenu::_ready()
@@ -116,9 +117,9 @@ namespace GUI{
         this->_create_root_menu();
         Utils::create_child_node_runtime(this->mRootMenu, h_box_container, "h container");
         godot::TextureRect* temp_icon_ptr = Utils::add_icon(h_box_container, RESOURCE_BACK_ICON);
-        Utils::create_child_node_runtime(h_box_container, temp_back_button_ptr, GUI_BACK);
+        Utils::create_child_node_runtime(h_box_container, temp_back_button_ptr, GET_LANG_STRING(e_ntry__gui_back));
         temp_icon_ptr->set_anchors_preset(godot::Control::PRESET_LEFT_WIDE, true);
-        temp_back_button_ptr->set_text(GUI_BACK);
+        temp_back_button_ptr->set_text(GET_LANG_GDSTRING(e_ntry__gui_back));
         h_box_container->set_anchors_and_offsets_preset(
             godot::Control::PRESET_TOP_RIGHT,
             godot::Control::PRESET_MODE_KEEP_SIZE
@@ -133,19 +134,19 @@ namespace GUI{
         godot::Node *center_v_container = this->_container_center_vert();
 
         // [2] Create buttons
-        MenuButton buttons[] = {{e_start, GUI_START},
-                                {e_settings, GUI_SETTINGS},
-                                {e_exit, GUI_EXIT}};
-        for (auto button : buttons){
+        MenuButton buttons[] = {{e_start,       e_ntry__gui_start},
+                                {e_settings,    e_ntry__gui_settings},
+                                {e_exit,        e_ntry__gui_exit}};
+        for (auto const &button : buttons){
             godot::Button *temp_button_ptr{nullptr};
-            Utils::create_child_node_runtime(center_v_container, temp_button_ptr, button.mText);
-            if (e_settings == button.mMenu){
+            Utils::create_child_node_runtime(center_v_container, temp_button_ptr, GET_LANG_STRING(button.mTextId));
+            if (e_settings == button.mMenuId){
                 godot::TextureRect* temp_icon_ptr = Utils::add_icon(temp_button_ptr, RESOURCE_GEAR_ICON);
                 temp_icon_ptr->set_anchors_preset(godot::Control::PRESET_RIGHT_WIDE, true);
             }
-            temp_button_ptr->set_text(godot::String(button.mText.c_str()));
+            temp_button_ptr->set_text(GET_LANG_GDSTRING(button.mTextId));
             // Send signal to Master Gui, which is MainMenu's parent
-            temp_button_ptr->connect("pressed", callable_mp(this, &MainMenu::_go_to).bind(button.mMenu));
+            temp_button_ptr->connect("pressed", callable_mp(this, &MainMenu::_go_to).bind(button.mMenuId));
         }
     }
 
@@ -160,18 +161,18 @@ namespace GUI{
         godot::Node *center_v_container = this->_container_center_vert();
 
         // [2] Create buttons
-        MenuButton buttons[] = {{e_inputs, GUI_INPUTS},
-                                {e_audio, GUI_AUDIO}};
-        for (auto button : buttons){
+        MenuButton buttons[] = {{e_inputs,      e_ntry__gui_inputs},
+                                {e_audio,       e_ntry__gui_audio}};
+        for (auto const &button : buttons){
             godot::Button *temp_button_ptr{nullptr};
-            Utils::create_child_node_runtime(center_v_container, temp_button_ptr, button.mText);
-            if (e_inputs == button.mMenu){
+            Utils::create_child_node_runtime(center_v_container, temp_button_ptr, GET_LANG_STRING(button.mTextId));
+            if (e_inputs == button.mMenuId){
                 godot::TextureRect* temp_icon_ptr = Utils::add_icon(temp_button_ptr, RESOURCE_KEYBOARD_ICON);
                 temp_icon_ptr->set_anchors_preset(godot::Control::PRESET_RIGHT_WIDE, true);
             }
-            temp_button_ptr->set_text(godot::String(button.mText.c_str()));
+            temp_button_ptr->set_text(GET_LANG_GDSTRING(button.mTextId));
             // Send signal to Master Gui, which is MainMenu's parent
-            temp_button_ptr->connect("pressed", callable_mp(this, &MainMenu::_go_to).bind(button.mMenu));
+            temp_button_ptr->connect("pressed", callable_mp(this, &MainMenu::_go_to).bind(button.mMenuId));
         }
 
         // [2] Create back button
@@ -181,12 +182,12 @@ namespace GUI{
     void MainMenu::_load_inputs()
     {
         struct PlayerSlot{
-            std::uint8_t mID;
-            std::string  mName;
+            std::uint8_t    mPlayerId;
+            std::string     mPlayerName;
         };
         struct InputButton{
-            std::uint8_t mInput;
-            std::string  mName;
+            std::uint8_t    mInputId;
+            LanguageEntry   mTextId;
         };
 
         // [1] Setup containers for centered horizontal players with inputs
@@ -196,34 +197,34 @@ namespace GUI{
         // grid_container->add_theme_constant_override("separation", 50); // Space the columns out
 
         // [2] Create players and inputs
-        PlayerSlot  players[] ={{e_p1, "Player 1"},
-                                {e_p2, "Player 2"}};
-        InputButton buttons[] ={{e_control__up, "UP"},
-                                {e_control__down, "DOWN"},
-                                {e_control__m_up, "MOTION_UP"},
-                                {e_control__m_down, "MOTION DOWN"},
-                                {e_control__left, "LEFT"},
-                                {e_control__right, "RIGHT"},
-                                {e_control__m_left, "MOTION LEFT"},
-                                {e_control__m_right, "MOTION RIGHT"},
-                                {e_control__t_punch, "TRADITION PUNCH"},
-                                {e_control__t_kick, "TRADITION KICK"},
-                                {e_control__s_punch, "STRONG PUNCH"},
-                                {e_control__s_kick, "STRONG KICK"},
-                                {e_control__jump, "JUMP"},
-                                {e_control__shield, "SHIELD"},
-                                {e_control__run, "RUN"}};
+        PlayerSlot  players[] ={{e_p1,                  GET_LANG_STRING(e_ntry__player) + " 1"},
+                                {e_p2,                  GET_LANG_STRING(e_ntry__player) + " 2"}};
+        InputButton buttons[] ={{e_control__up,         e_ntry__control__up},
+                                {e_control__down,       e_ntry__control__down},
+                                {e_control__m_up,       e_ntry__control__m_up},
+                                {e_control__m_down,     e_ntry__control__m_down},
+                                {e_control__left,       e_ntry__control__left},
+                                {e_control__right,      e_ntry__control__right},
+                                {e_control__m_left,     e_ntry__control__m_left},
+                                {e_control__m_right,    e_ntry__control__m_right},
+                                {e_control__t_punch,    e_ntry__control__t_punch},
+                                {e_control__t_kick,     e_ntry__control__t_kick},
+                                {e_control__s_punch,    e_ntry__control__s_punch},
+                                {e_control__s_kick,     e_ntry__control__s_kick},
+                                {e_control__jump,       e_ntry__control__jump},
+                                {e_control__shield,     e_ntry__control__shield},
+                                {e_control__run,        e_ntry__control__run}};
 
         // [2.1] Create label for 1st cell, the label of input column
         godot::Label *input_ptr{nullptr};
         Utils::create_child_node_runtime(grid_container, input_ptr, "input column cell");
         grid_container->set_columns(e_pn + 1);
         input_ptr->set_text(godot::String("INPUT"));
-        for (auto player : players){
+        for (auto const &player : players){
             // [2.2] Create label for each column (player)
             godot::Label *temp_label_ptr{nullptr};
-            Utils::create_child_node_runtime(grid_container, temp_label_ptr, player.mName);
-            temp_label_ptr->set_text(godot::String(player.mName.c_str()));
+            Utils::create_child_node_runtime(grid_container, temp_label_ptr, player.mPlayerName);
+            temp_label_ptr->set_text(godot::String(player.mPlayerName.c_str()));
             temp_label_ptr->set_horizontal_alignment(godot::HorizontalAlignment::HORIZONTAL_ALIGNMENT_CENTER);
         }
 
@@ -234,16 +235,16 @@ namespace GUI{
         for (auto button : buttons){
             // [2.3] Create label for row (button)
             godot::Label *temp_label_ptr{nullptr};
-            Utils::create_child_node_runtime(grid_container, temp_label_ptr, button.mName);
-            temp_label_ptr->set_text(godot::String(button.mName.c_str()));
+            Utils::create_child_node_runtime(grid_container, temp_label_ptr, GET_LANG_STRING(button.mTextId));
+            temp_label_ptr->set_text(GET_LANG_GDSTRING(button.mTextId));
 
             // [2.4] Create input buttons for each player
             for (auto player : players){
                 godot::Button *temp_button_ptr{nullptr};
-                Utils::create_child_node_runtime(grid_container, temp_button_ptr, button.mName);
+                Utils::create_child_node_runtime(grid_container, temp_button_ptr, GET_LANG_STRING(button.mTextId));
                 godot::String input_kb_raw{""};
                 InputDevKey input_dev_key{};
-                if (input_manager->Ctrl2Input(input_dev_key, player.mID, button.mInput)) {
+                if (input_manager->Ctrl2Input(input_dev_key, player.mPlayerId, button.mInputId)) {
                     input_kb_raw += godot::OS::get_singleton()->get_keycode_string(input_dev_key.mKeyId) + " | ";
                     input_kb_raw += godot::String::num_int64(input_dev_key.mDevId);
                 }
@@ -251,9 +252,9 @@ namespace GUI{
                 temp_button_ptr->set_text(input_kb_raw);
                 temp_button_ptr->set_button_group(input_button_group); // Button group for single focus
                 temp_button_ptr->add_to_group(GROUP_UI_INPUT_BUTTONS); // group for lookup
-                temp_button_ptr->set_meta(META_PLAYER_ID, player.mID);   // meta for lookup
-                temp_button_ptr->set_meta(META_INPUT_ID, button.mInput); // meta for lookup
-                temp_button_ptr->connect("pressed", callable_mp(this, &MainMenu::_map_input).bind(player.mID, button.mInput));
+                temp_button_ptr->set_meta(META_PLAYER_ID, player.mPlayerId);   // meta for lookup
+                temp_button_ptr->set_meta(META_INPUT_ID, button.mInputId); // meta for lookup
+                temp_button_ptr->connect("pressed", callable_mp(this, &MainMenu::_map_input).bind(player.mPlayerId, button.mInputId));
             }
         }
 

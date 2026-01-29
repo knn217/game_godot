@@ -21,7 +21,7 @@ namespace Utils{
         std::error_code ec;
         std::filesystem::create_directories(file_path.parent_path(), ec);
         if (ec){
-            DBG_LOG_STD("Failed to create directory(%s) with error code(%s)", file_path.string().c_str(), ec.message().c_str());
+            DBG_LOG_STD_PRINTF("Failed to create directory(%s) with error code(%s)\n", file_path.string().c_str(), ec.message().c_str());
             return false;
         }
         return true;

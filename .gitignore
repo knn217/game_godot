@@ -1,4 +1,6 @@
-godot_project/resources/input
+godot_project/resources/input/
+godot_project/resources/language/memmap/
+src/language/generated/
 
 # Prerequisites
 *.d
