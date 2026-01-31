@@ -1,5 +1,4 @@
 - Add voxel engine
-- Add lang selection screen
 - Add version validation with hashing
 - Add online connection
 - Add common loading screen
