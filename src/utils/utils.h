@@ -56,6 +56,7 @@ namespace Utils{
         return true;
     }
 
+    godot::Ref<godot::Texture2D> load_external_texture(std::string const &img_path);
     godot::TextureRect* add_icon(godot::Control* const control_ptr, std::string const &icon_path);
     bool create_parent_path(std::filesystem::path const &file_path);
     FilesVec list_dir_files(std::string const &dir);
