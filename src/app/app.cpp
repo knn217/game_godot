@@ -29,6 +29,10 @@ void App::_process(double p_delta)
 
 void App::_enter_tree()
 {
+    // Change dir to current exe's dir
+    std::filesystem::path exe_path = Utils::get_exe_dir();
+    std::filesystem::current_path(exe_path);
+    DBG_LOG_GODOT("Current dir: ", exe_path.string().c_str());
     // Set name
     this->set_name("App");
     // Setup managers before creating child nodes
