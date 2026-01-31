@@ -33,6 +33,7 @@ main(){
     gd_build_engine
     build_flatBuffer
     gd_build
+    gd_export
     gd_run
     choices
 }
@@ -194,11 +195,18 @@ gd_build(){
 
 gd_link(){
     # Create symlink from the GDExtension binary to the godot project
-    mkdir -p $ScriptDir/godot_project/symlink/
     mkdir -p $ScriptDir/godot_project/symlink/export/
     (ln -sf $ScriptDir/resources $ScriptDir/godot_project/) || exit $?
     (ln -sf $ScriptDir/bin/* $ScriptDir/godot_project/symlink/) || exit $?
     (ln -sf $ScriptDir/dependencies/godot/bin/*.template_* $ScriptDir/godot_project/symlink/export/) || exit $?
+}
+
+gd_export(){
+    # Export resources
+    mkdir -p $ScriptDir/godot_project/export/linux/
+    mkdir -p $ScriptDir/godot_project/export/Windows/
+    (cp -rf $ScriptDir/resources $ScriptDir/godot_project/export/linux/) || exit $?
+    (cp -rf $ScriptDir/resources $ScriptDir/godot_project/export/Windows/) || exit $?
 }
 
 gd_run(){
