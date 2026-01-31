@@ -196,6 +196,7 @@ gd_link(){
     # Create symlink from the GDExtension binary to the godot project
     mkdir -p $ScriptDir/godot_project/symlink/
     mkdir -p $ScriptDir/godot_project/symlink/export/
+    (ln -sf $ScriptDir/resources $ScriptDir/godot_project/) || exit $?
     (ln -sf $ScriptDir/bin/* $ScriptDir/godot_project/symlink/) || exit $?
     (ln -sf $ScriptDir/dependencies/godot/bin/*.template_* $ScriptDir/godot_project/symlink/export/) || exit $?
 }

@@ -1,6 +1,7 @@
-godot_project/resources/input/
-godot_project/resources/language/memmap/
+resources/input
+godot_project/resources
 src/language/generated/
+symlink/
 
 # Prerequisites
 *.d
@@ -69,9 +70,6 @@ gdextension_api/
 # GDExtension build files
 *.os
 *.dblite
-
-# Symlinks
-symlink/
 
 # project folders
 **/build/
