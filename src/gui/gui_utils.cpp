@@ -13,14 +13,14 @@ namespace GUI{
     godot::Node* create_container_vert(godot::Node* parent_node)
     {
         godot::VBoxContainer *v_box_container{nullptr};
-        Utils::create_child_node_runtime(parent_node, v_box_container, "VBoxContainer");
+        Utils::create_child_node_runtime(parent_node, v_box_container);
         return v_box_container;
     }
 
     godot::Node* create_container_center(godot::Node* parent_node)
     {
         godot::CenterContainer *center_container{nullptr};
-        Utils::create_child_node_runtime(parent_node, center_container, "CenterContainer");
+        Utils::create_child_node_runtime(parent_node, center_container);
         center_container->set_anchors_and_offsets_preset(godot::Control::PRESET_FULL_RECT);
         return center_container;
     }
@@ -35,7 +35,7 @@ namespace GUI{
     godot::Node* create_container_scroll_vert(godot::Node* parent_node, int vert_size)
     {
         godot::ScrollContainer  *scroll_container{nullptr};
-        Utils::create_child_node_runtime(parent_node, scroll_container, "ScrollContainer");
+        Utils::create_child_node_runtime(parent_node, scroll_container);
         scroll_container->set_horizontal_scroll_mode(godot::ScrollContainer::SCROLL_MODE_DISABLED);
         scroll_container->set_custom_minimum_size(godot::Vector2(0, vert_size));
         godot::Node *v_box_container = create_container_vert(scroll_container);

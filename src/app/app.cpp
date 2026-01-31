@@ -46,7 +46,7 @@ void App::_enter_tree()
     DBG_LOG_STD_COUT(mLangManager->_get_entry(e_ntry__gui_online) << "\n");
 
     // Create child nodes recusively, they will also be own by App
-    Utils::create_child_node_runtime(this, mGui, "Gui");
+    Utils::create_child_node_runtime(this, mGui);
 }
 
 void App::_exit_tree()

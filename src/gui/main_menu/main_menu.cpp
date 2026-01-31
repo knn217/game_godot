@@ -101,7 +101,7 @@ namespace GUI{
     {
         // Load root menu if not created
         if(!this->mRootMenu){
-            Utils::create_child_node_runtime(this, this->mRootMenu, "RootMenu");
+            Utils::create_child_node_runtime(this, this->mRootMenu);
         }
     }
 
@@ -111,9 +111,9 @@ namespace GUI{
         godot::HBoxContainer    *h_box_container{nullptr};
         godot::Button           *temp_back_button_ptr{nullptr};
         this->_create_root_menu();
-        Utils::create_child_node_runtime(this->mRootMenu, h_box_container, "h container");
+        Utils::create_child_node_runtime(this->mRootMenu, h_box_container);
         godot::TextureRect* temp_icon_ptr = Utils::add_icon(h_box_container, RESOURCE_BACK_ICON);
-        Utils::create_child_node_runtime(h_box_container, temp_back_button_ptr, GET_LANG_STRING(e_ntry__gui_back));
+        Utils::create_child_node_runtime(h_box_container, temp_back_button_ptr);
         temp_icon_ptr->set_anchors_preset(godot::Control::PRESET_LEFT_WIDE, true);
         temp_back_button_ptr->set_text(GET_LANG_GDSTRING(e_ntry__gui_back));
         h_box_container->set_anchors_and_offsets_preset(
@@ -136,7 +136,7 @@ namespace GUI{
                                 {e_exit,        e_ntry__gui_exit}};
         for (auto const &button : buttons){
             godot::Button *temp_button_ptr{nullptr};
-            Utils::create_child_node_runtime(center_v_container, temp_button_ptr, GET_LANG_STRING(button.mTextId));
+            Utils::create_child_node_runtime(center_v_container, temp_button_ptr);
             if (e_settings == button.mMenuId){
                 godot::TextureRect* temp_icon_ptr = Utils::add_icon(temp_button_ptr, RESOURCE_GEAR_ICON);
                 temp_icon_ptr->set_anchors_preset(godot::Control::PRESET_RIGHT_WIDE, true);
@@ -164,7 +164,7 @@ namespace GUI{
                                 {e_audio,       e_ntry__gui_audio}};
         for (auto const &button : buttons){
             godot::Button *temp_button_ptr{nullptr};
-            Utils::create_child_node_runtime(center_v_container, temp_button_ptr, GET_LANG_STRING(button.mTextId));
+            Utils::create_child_node_runtime(center_v_container, temp_button_ptr);
             if (e_inputs == button.mMenuId){
                 godot::TextureRect* temp_icon_ptr = Utils::add_icon(temp_button_ptr, RESOURCE_KEYBOARD_ICON);
                 temp_icon_ptr->set_anchors_preset(godot::Control::PRESET_RIGHT_WIDE, true);
@@ -189,7 +189,7 @@ namespace GUI{
             godot::Button *temp_button_ptr{nullptr};
             godot::String lang_name = STR_2_GD(lang_file.stem().string());
             godot::String mmap_path{GLOBALIZE_GD_PATH(PATH__LANGUAGE_OUTPUT_MEM_MAP + lang_name)};
-            Utils::create_child_node_runtime(center_scroll_v, temp_button_ptr, "lang_file");
+            Utils::create_child_node_runtime(center_scroll_v, temp_button_ptr);
             temp_button_ptr->set_text(lang_name);
             temp_button_ptr->connect("pressed", 
                 callable_mp(this, &MainMenu::_load_lang_file).bind(
@@ -223,7 +223,7 @@ namespace GUI{
         this->_create_root_menu();
         godot::Node             *center_v_container = create_container_center_vert(this->mRootMenu);
         godot::GridContainer    *grid_container{nullptr};
-        Utils::create_child_node_runtime(center_v_container, grid_container, "GridContainer");
+        Utils::create_child_node_runtime(center_v_container, grid_container);
         // grid_container->add_theme_constant_override("separation", 50); // Space the columns out
 
         // [2] Create players and inputs
@@ -247,13 +247,13 @@ namespace GUI{
 
         // [2.1] Create label for 1st cell, the label of input column
         godot::Label *input_ptr{nullptr};
-        Utils::create_child_node_runtime(grid_container, input_ptr, "input column cell");
+        Utils::create_child_node_runtime(grid_container, input_ptr);
         grid_container->set_columns(e_pn + 1);
         input_ptr->set_text(godot::String("INPUT"));
         for (auto const &player : players){
             // [2.2] Create label for each column (player)
             godot::Label *temp_label_ptr{nullptr};
-            Utils::create_child_node_runtime(grid_container, temp_label_ptr, player.mPlayerName);
+            Utils::create_child_node_runtime(grid_container, temp_label_ptr);
             temp_label_ptr->set_text(STR_2_GD(player.mPlayerName));
             temp_label_ptr->set_horizontal_alignment(godot::HorizontalAlignment::HORIZONTAL_ALIGNMENT_CENTER);
         }
@@ -265,13 +265,13 @@ namespace GUI{
         for (auto button : buttons){
             // [2.3] Create label for row (button)
             godot::Label *temp_label_ptr{nullptr};
-            Utils::create_child_node_runtime(grid_container, temp_label_ptr, GET_LANG_STRING(button.mTextId));
+            Utils::create_child_node_runtime(grid_container, temp_label_ptr);
             temp_label_ptr->set_text(GET_LANG_GDSTRING(button.mTextId));
 
             // [2.4] Create input buttons for each player
             for (auto player : players){
                 godot::Button *temp_button_ptr{nullptr};
-                Utils::create_child_node_runtime(grid_container, temp_button_ptr, GET_LANG_STRING(button.mTextId));
+                Utils::create_child_node_runtime(grid_container, temp_button_ptr);
                 godot::String input_kb_raw{""};
                 InputDevKey input_dev_key{};
                 if (input_manager->Ctrl2Input(input_dev_key, player.mPlayerId, button.mInputId)) {

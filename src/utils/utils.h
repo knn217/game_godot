@@ -39,26 +39,20 @@ using FilesVec = std::vector<std::filesystem::path>;
 
 namespace Utils{
     template <typename T>
-    bool create_child_node_runtime(godot::Node* const parent_ptr, T* &child_ptr, std::string const &name)
+    bool create_child_node_runtime(godot::Node* const parent_ptr, T* &child_ptr, std::string const &child_name = "")
     {
-        /* The owner of a node will save it to a .tscn file,
-        if not passed, we will use parent's owner */
+        // The owner of a node will save it to a .tscn file. if not passed, use parent's owner
         // [1] Check if in editor, parent is null, or child already existed
         godot::Engine* engine{ godot::Engine::get_singleton() };
-        if (engine->is_editor_hint() || (!parent_ptr) || child_ptr){
-            return false;
-        }
+        if (engine->is_editor_hint() || (!parent_ptr) || child_ptr){ return false; }
         // [2] Set parent
         child_ptr = memnew(T());
-        godot::String child_name{ name.c_str() };
-        child_ptr->set_name(child_name);
         parent_ptr->add_child(child_ptr);
         // [3] Set owner (only in editor for saving to .tscn)
-        // godot::Node *owner_ptr = parent_ptr->get_tree()->get_edited_scene_root();
         godot::Node *owner_ptr = parent_ptr->get_tree()->get_current_scene();
         child_ptr->set_owner(owner_ptr);
-        DBG_LOG_GODOT("child_name: ", child_name, "; child: ", child_ptr);
-        DBG_LOG_GODOT("parent_name: ", parent_ptr->get_name(), "; owner: ", owner_ptr->get_name());
+        // [4] Set name (optional)
+        if (child_name.size()) { child_ptr->set_name(STR_2_GD(child_name)); }
         return true;
     }
 

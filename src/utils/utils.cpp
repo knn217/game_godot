@@ -5,7 +5,7 @@ namespace Utils{
     godot::TextureRect* add_icon(godot::Control* const control_ptr, std::string const &icon_path)
     {
         godot::TextureRect *temp_icon_ptr{nullptr};
-        Utils::create_child_node_runtime(control_ptr, temp_icon_ptr, "gear icon");
+        Utils::create_child_node_runtime(control_ptr, temp_icon_ptr);
         control_ptr->set_clip_contents(false);
         // temp_icon_ptr->set_anchors_and_offsets_preset(layout, godot::Control::PRESET_MODE_KEEP_SIZE);
         godot::Ref<godot::Texture2D> tex = godot::ResourceLoader::get_singleton()->load(godot::String(icon_path.c_str()));

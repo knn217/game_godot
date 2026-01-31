@@ -17,7 +17,7 @@ namespace GUI{
 
     void Gui::_enter_tree()
     {
-        Utils::create_child_node_runtime(this, this->mMainMenu, "MainMenu");
+        Utils::create_child_node_runtime(this, this->mMainMenu);
         // this->mGuiDebug->hide();
 
         this->_set_theme();
