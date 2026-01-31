@@ -42,8 +42,7 @@ void App::_enter_tree()
     // Setup language manager for localization
     this->mLangManager = new LanguageManager();
     // Fisrt thing to do is prepare the default languagepack
-    mLangManager->_lang_export_flatbuf(GLOBALIZE_GD_PATH(FILE__JSON_LANG_DEFAULT), GLOBALIZE_GD_PATH(FILE__BIN_LANG_DEFAULT));
-    mLangManager->_load_mmap(GLOBALIZE_GD_PATH(FILE__BIN_LANG_DEFAULT));
+    mLangManager->_lang_try_load(GLOBALIZE_GD_PATH(FILE__JSON_LANG_DEFAULT), GLOBALIZE_GD_PATH(FILE__BIN_LANG_DEFAULT));
     DBG_LOG_STD_COUT(mLangManager->_get_entry(e_ntry__gui_online) << "\n");
 
     // Create child nodes recusively, they will also be own by App
@@ -91,7 +90,7 @@ void App::_input(const godot::Ref<godot::InputEvent> &event)
     if(this->mInputManager->configInput(key_event->get_device(), key_event->get_keycode())){
         std::string input_config = GLOBALIZE_GD_PATH(SAVE_JSON__PATH);
         this->mInputManager->saveConfig(input_config);
-        SignalManager::_get_singleton().emit_signal(SIGNAL_CONFIG_WAIT_INPUT_DONE);
+        SNGLTON(SignalManager).emit_signal(SIGNAL_CONFIG_WAIT_INPUT_DONE);
     }
 
     // Toggle inputs ON/OFF
@@ -99,13 +98,13 @@ void App::_input(const godot::Ref<godot::InputEvent> &event)
         this->mInputManager->physInputOn(key_event->get_device(), key_event->get_keycode());
         PlayerControl player_ctrl{};
         if (this->mInputManager->Input2Ctrl(player_ctrl, key_event->get_device(), key_event->get_keycode())) {
-            SignalManager::_get_singleton().emit_signal(SIGNAL_UI_HIGHLIGHT_INPUT, player_ctrl.mPlayer, player_ctrl.mControl, true);
+            SNGLTON(SignalManager).emit_signal(SIGNAL_UI_HIGHLIGHT_INPUT, player_ctrl.mPlayer, player_ctrl.mControl, true);
         }
     } else if (key_event->is_released()){
         this->mInputManager->physInputOff(key_event->get_device(), key_event->get_keycode());
         PlayerControl player_ctrl{};
         if (this->mInputManager->Input2Ctrl(player_ctrl, key_event->get_device(), key_event->get_keycode())) {
-            SignalManager::_get_singleton().emit_signal(SIGNAL_UI_HIGHLIGHT_INPUT, player_ctrl.mPlayer, player_ctrl.mControl, false);
+            SNGLTON(SignalManager).emit_signal(SIGNAL_UI_HIGHLIGHT_INPUT, player_ctrl.mPlayer, player_ctrl.mControl, false);
         }
     }
 

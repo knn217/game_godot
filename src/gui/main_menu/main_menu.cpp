@@ -3,6 +3,7 @@
 #include "log/log.hpp"
 #include "utils/utils.h"
 #include "gui/define.h"
+#include "gui/gui_utils.h"
 #include "input/input_data.h"
 #include "signal/define.h"
 #include "signal/signal_manager.h"
@@ -30,8 +31,8 @@ namespace GUI{
     void MainMenu::_ready()
     {
         // Must reload, since there can be more than 1 changed mapping
-        SignalManager::_get_singleton().connect(SIGNAL_CONFIG_WAIT_INPUT_DONE, callable_mp(this, &MainMenu::_reload_menu)); // Reload input menu when done
-        SignalManager::_get_singleton().connect(SIGNAL_UI_HIGHLIGHT_INPUT, callable_mp(this, &MainMenu::_highlight_button)); // Reload input menu when done
+        SNGLTON(SignalManager).connect(SIGNAL_CONFIG_WAIT_INPUT_DONE, callable_mp(this, &MainMenu::_reload_menu)); // Reload input menu when done
+        SNGLTON(SignalManager).connect(SIGNAL_UI_HIGHLIGHT_INPUT, callable_mp(this, &MainMenu::_highlight_button)); // Reload input menu when done
     }
 
     void MainMenu::_process(double p_delta)
@@ -69,6 +70,9 @@ namespace GUI{
         case e_settings:
             this->_load_settings();
             break;
+        case e_language:
+            this->_load_language();
+            break;
         case e_inputs:
             this->_load_inputs();
             break;
@@ -76,6 +80,10 @@ namespace GUI{
             break; // Back is handled at _go_to already
         case e_exit:
             this->get_tree()->quit(); // Close the app
+            break;
+        default:
+            this->_create_back_button();
+            DBG_LOG_GODOT_UI("Not implemented");
             break;
         }
     }
@@ -95,18 +103,6 @@ namespace GUI{
         if(!this->mRootMenu){
             Utils::create_child_node_runtime(this, this->mRootMenu, "RootMenu");
         }
-    }
-
-    godot::Node* MainMenu::_container_center_vert()
-    {
-        // Setup centered vertical container
-        godot::CenterContainer  *center_container{nullptr};
-        godot::VBoxContainer    *v_box_container{nullptr};
-        this->_create_root_menu();
-        Utils::create_child_node_runtime(this->mRootMenu, center_container, "CenterContainer");
-        Utils::create_child_node_runtime(center_container, v_box_container, "VBoxContainer");
-        center_container->set_anchors_and_offsets_preset(godot::Control::PRESET_FULL_RECT);
-        return v_box_container;
     }
 
     void MainMenu::_create_back_button()
@@ -131,7 +127,8 @@ namespace GUI{
     void MainMenu::_load_main()
     {
         // [1] Setup containers for centered vertical buttons
-        godot::Node *center_v_container = this->_container_center_vert();
+        this->_create_root_menu();
+        godot::Node *center_v_container = create_container_center_vert(this->mRootMenu);
 
         // [2] Create buttons
         MenuButton buttons[] = {{e_start,       e_ntry__gui_start},
@@ -158,10 +155,12 @@ namespace GUI{
     void MainMenu::_load_settings()
     {
         // [1] Setup containers for centered vertical buttons
-        godot::Node *center_v_container = this->_container_center_vert();
+        this->_create_root_menu();
+        godot::Node *center_v_container = create_container_center_vert(this->mRootMenu);
 
         // [2] Create buttons
-        MenuButton buttons[] = {{e_inputs,      e_ntry__gui_inputs},
+        MenuButton buttons[] = {{e_language,    e_ntry__gui_language},
+                                {e_inputs,      e_ntry__gui_inputs},
                                 {e_audio,       e_ntry__gui_audio}};
         for (auto const &button : buttons){
             godot::Button *temp_button_ptr{nullptr};
@@ -179,6 +178,36 @@ namespace GUI{
         this->_create_back_button();
     }
 
+    void MainMenu::_load_language()
+    {
+        // [1] Setup containers for centered vertical buttons
+        this->_create_root_menu();
+        godot::Node *center_scroll_v = create_container_center_scroll_vert(this->mRootMenu);
+        FilesVec language_files = Utils::list_dir_files(GLOBALIZE_GD_PATH(PATH__LANGUAGE));
+        for (auto const &lang_file : language_files) {
+            DBG_LOG_STD_COUT(lang_file << "\n");
+            godot::Button *temp_button_ptr{nullptr};
+            godot::String lang_name = STR_2_GD(lang_file.stem().string());
+            godot::String mmap_path{GLOBALIZE_GD_PATH(PATH__LANGUAGE_OUTPUT_MEM_MAP + lang_name)};
+            Utils::create_child_node_runtime(center_scroll_v, temp_button_ptr, "lang_file");
+            temp_button_ptr->set_text(lang_name);
+            temp_button_ptr->connect("pressed", 
+                callable_mp(this, &MainMenu::_load_lang_file).bind(
+                    STR_2_GD(lang_file.string()), mmap_path
+                )
+            );
+        }
+
+        // [2] Create back button
+        this->_create_back_button();
+    }
+
+    void MainMenu::_load_lang_file(godot::String const &lang_file_path, godot::String const &mmap_path)
+    {
+        SNGLTON(LanguageManager)._lang_try_load(GD_2_STR(lang_file_path), GD_2_STR(mmap_path));
+        this->_reload_menu();
+    }
+
     void MainMenu::_load_inputs()
     {
         struct PlayerSlot{
@@ -191,7 +220,8 @@ namespace GUI{
         };
 
         // [1] Setup containers for centered horizontal players with inputs
-        godot::Node             *center_v_container = this->_container_center_vert();
+        this->_create_root_menu();
+        godot::Node             *center_v_container = create_container_center_vert(this->mRootMenu);
         godot::GridContainer    *grid_container{nullptr};
         Utils::create_child_node_runtime(center_v_container, grid_container, "GridContainer");
         // grid_container->add_theme_constant_override("separation", 50); // Space the columns out
@@ -224,14 +254,14 @@ namespace GUI{
             // [2.2] Create label for each column (player)
             godot::Label *temp_label_ptr{nullptr};
             Utils::create_child_node_runtime(grid_container, temp_label_ptr, player.mPlayerName);
-            temp_label_ptr->set_text(godot::String(player.mPlayerName.c_str()));
+            temp_label_ptr->set_text(STR_2_GD(player.mPlayerName));
             temp_label_ptr->set_horizontal_alignment(godot::HorizontalAlignment::HORIZONTAL_ALIGNMENT_CENTER);
         }
 
         // Buttons keep their group's ref so the group will stay alive even when out of scope.
         // The group is freed when all buttons are destroyed
         godot::Ref<godot::ButtonGroup> input_button_group = memnew(godot::ButtonGroup);
-        InputManager* input_manager = InputManager::_get_singleton_ptr();
+        InputManager* input_manager = SNGLTON_PTR(InputManager);
         for (auto button : buttons){
             // [2.3] Create label for row (button)
             godot::Label *temp_label_ptr{nullptr};
@@ -265,7 +295,7 @@ namespace GUI{
     void MainMenu::_map_input(std::uint8_t const &player_id, std::uint8_t const &input_id)
     {
         // Set the waiting input
-        InputManager::_get_singleton().toggleWaitInput(player_id, input_id);
+        SNGLTON(InputManager).toggleWaitInput(player_id, input_id);
         DBG_LOG_GODOT("Toggled wait input: ", godot::String::num_int64(player_id), godot::String::num_int64(input_id));
     }
 

@@ -16,7 +16,8 @@ namespace Utils{
         return temp_icon_ptr;
     }
 
-    bool create_parent_path(std::filesystem::path const &file_path) {
+    bool create_parent_path(std::filesystem::path const &file_path)
+    {
         if (!file_path.has_parent_path()) { return true; }
         std::error_code ec;
         std::filesystem::create_directories(file_path.parent_path(), ec);
@@ -25,6 +26,17 @@ namespace Utils{
             return false;
         }
         return true;
+    }
+
+    FilesVec list_dir_files(std::string const &dir)
+    {
+        FilesVec result{};
+        for (const auto& entry : std::filesystem::directory_iterator(dir)) {
+            if (entry.is_regular_file()) {
+                result.push_back(entry.path());
+            }
+        }
+        return result;
     }
 
     template bool create_child_node_runtime<godot::Node>(godot::Node* const parent_ptr, godot::Node* &child_ptr, std::string const &name);

@@ -13,7 +13,14 @@
 #include <iostream>
 #include <fstream>
 
-bool LanguageManager::_lang_export_flatbuf(std::string const &lang_file_path, std::string const &out_file_path)
+bool LanguageManager::_lang_try_load(std::string const &lang_file_path, std::string const &mmap_path)
+{
+    if (this->_load_mmap(mmap_path)) { return true; }
+    if (!this->_lang_export_flatbuf(lang_file_path, mmap_path)) { return false; }
+    return (this->_load_mmap(mmap_path));
+}
+
+bool LanguageManager::_lang_export_flatbuf(std::string const &lang_file_path, std::string const &out_mmap_path)
 {
     DBG_LOG_STD_PRINTF("Loading language from (%s)\n", lang_file_path.c_str());
     // [1] Load language keys
@@ -44,11 +51,11 @@ bool LanguageManager::_lang_export_flatbuf(std::string const &lang_file_path, st
     auto root = CreateLanguagePack(builder, strings_vec);
     builder.Finish(root);
     // [5] Save for future mmap
-    DBG_LOG_STD_PRINTF("Saving language bin to (%s)\n", out_file_path.c_str());
-    if(!Utils::create_parent_path(out_file_path)){
+    DBG_LOG_STD_PRINTF("Saving language bin to (%s)\n", out_mmap_path.c_str());
+    if(!Utils::create_parent_path(out_mmap_path)){
         return false;
     }
-    std::ofstream out(out_file_path, std::ios::binary);
+    std::ofstream out(out_mmap_path, std::ios::binary);
     out.write((char*)builder.GetBufferPointer(), builder.GetSize());
 
     return true;
@@ -100,6 +107,7 @@ LanguageVec LanguageManager::_generate_key_vector()
     key_vector[e_ntry__gui_start] = "gui_start";                    // gui.main_menu.buttons
     key_vector[e_ntry__gui_online] = "gui_online";
     key_vector[e_ntry__gui_settings] = "gui_settings";
+    key_vector[e_ntry__gui_language] = "gui_language";
     key_vector[e_ntry__gui_inputs] = "gui_inputs";
     key_vector[e_ntry__gui_audio] = "gui_audio";
     key_vector[e_ntry__gui_exit] = "gui_exit";

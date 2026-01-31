@@ -56,7 +56,8 @@
         dbg_label->set_text(dbg_str);
         return;
     }
-    inline void log(std::string dbg_str) { log(godot::String(dbg_str.c_str())); }
+    inline void log(const char* dbg_str) { log(godot::String(dbg_str)); }
+    inline void log(std::string dbg_str) { log(dbg_str.c_str()); }
 
     #define DBG_LOG_GODOT_UI(dbg_str)     log(dbg_str);
 #else

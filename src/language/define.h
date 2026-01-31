@@ -16,6 +16,7 @@ enum LanguageEntry : std::size_t {
     e_ntry__gui_start,          // gui.main_menu.buttons
     e_ntry__gui_online,
     e_ntry__gui_settings,
+    e_ntry__gui_language,
     e_ntry__gui_inputs,
     e_ntry__gui_audio,
     e_ntry__gui_exit,

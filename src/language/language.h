@@ -13,7 +13,7 @@
 #include <vector>
 #include <string>
 
-#define GET_LANG_STRINGVIEW(index)      LanguageManager::_get_singleton()._get_entry(index)
+#define GET_LANG_STRINGVIEW(index)      SNGLTON(LanguageManager)._get_entry(index)
 #define GET_LANG_GDSTRING(index)        godot::String::utf8(GET_LANG_STRINGVIEW(index).data(), GET_LANG_STRINGVIEW(index).size())
 #define GET_LANG_STRING(index)          std::string(GET_LANG_STRINGVIEW(index))
 #define GET_LANG_CSTR(index)            (GET_LANG_STRINGVIEW(index).data())
@@ -26,7 +26,8 @@ public:
     LanguageManager(){}
     ~LanguageManager(){}
 
-    bool _lang_export_flatbuf(std::string const &lang_file_path, std::string const &out_file_path);
+    bool _lang_try_load(std::string const &lang_file_path, std::string const &mmap_path);
+    bool _lang_export_flatbuf(std::string const &lang_file_path, std::string const &out_mmap_path);
     bool _load_mmap(std::string const &mmap_path);
     bool _is_loaded() const { return this->_lang_data != nullptr; }
     std::string_view _get_entry(uint32_t index) const;

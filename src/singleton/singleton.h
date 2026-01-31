@@ -2,6 +2,9 @@
 // C++ standard
 #include <cassert>
 
+#define SNGLTON(class)          class::_get_singleton()
+#define SNGLTON_PTR(class)      class::_get_singleton_ptr()
+
 template<typename T>
 class Singleton {
 public:

@@ -21,13 +21,21 @@
 #include <godot_cpp/classes/center_container.hpp>
 #include <godot_cpp/classes/resource_loader.hpp>
 #include <godot_cpp/classes/texture_rect.hpp>
+#include <godot_cpp/classes/project_settings.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
 
 // C++ standard
+#include <vector>
 #include <string>
 #include <filesystem>
 
-#define GLOBALIZE_GD_PATH(path)   godot::ProjectSettings::get_singleton()->globalize_path(path).utf8().get_data()
+#define GLOBALIZE_GD_PATH(path)     godot::ProjectSettings::get_singleton()->globalize_path(path).utf8().get_data()
+#define CSTR_2_GD(const_char)       godot::String::utf8(const_char)
+#define STR_2_GD(string)            CSTR_2_GD(string.c_str())
+#define GD_2_CSTR(gd_string)        gd_string.utf8().get_data()
+#define GD_2_STR(gd_string)         std::string(GD_2_CSTR(gd_string))
+
+using FilesVec = std::vector<std::filesystem::path>;
 
 namespace Utils{
     template <typename T>
@@ -56,6 +64,7 @@ namespace Utils{
 
     godot::TextureRect* add_icon(godot::Control* const control_ptr, std::string const &icon_path);
     bool create_parent_path(std::filesystem::path const &file_path);
+    FilesVec list_dir_files(std::string const &dir);
 
     // Define explicit instantiation for common templated types
     extern template bool create_child_node_runtime<godot::Node>(godot::Node* const parent_ptr, godot::Node* &child_ptr, std::string const &name);
