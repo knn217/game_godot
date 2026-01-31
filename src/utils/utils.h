@@ -29,7 +29,8 @@
 #include <string>
 #include <filesystem>
 
-#define GLOBALIZE_GD_PATH(path)     godot::ProjectSettings::get_singleton()->globalize_path(path).utf8().get_data()
+#define REL_2_ABS(relative_path)    std::filesystem::absolute(relative_path).string().c_str()
+#define GLOBALIZE_GD_PATH(path)     REL_2_ABS(godot::ProjectSettings::get_singleton()->globalize_path(path).utf8().get_data())
 #define CSTR_2_GD(const_char)       godot::String::utf8(const_char)
 #define STR_2_GD(string)            CSTR_2_GD(string.c_str())
 #define GD_2_CSTR(gd_string)        gd_string.utf8().get_data()
