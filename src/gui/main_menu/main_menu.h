@@ -1,8 +1,11 @@
 #pragma once
 
-#include <vector>
-
+// Dependencies
+#include <godot_cpp/variant/string.hpp>
 #include <godot_cpp/classes/control.hpp>
+
+// C++ standard
+#include <vector>
 
 namespace GUI{
 
@@ -12,6 +15,7 @@ enum MenuID : std::uint8_t {
 /*       |---*/e_in_game,
 /*  |--*/e_online,
 /*  |--*/e_settings,
+/*       |---*/e_language,
 /*       |---*/e_inputs,
 /*       |---*/e_audio,
 /*  |--*/e_exit,
@@ -31,13 +35,14 @@ public:
     void _go_to(std::uint8_t menu_id);
     static void _bind_methods(){};
 private:
-    godot::Node* _container_center_vert();
     void _create_root_menu();
     void _create_back_button();
     void _load_main();
     void _load_start();
     void _load_settings();
+    void _load_language();
     void _load_inputs();
+    void _load_lang_file(godot::String const &lang_file_path, godot::String const &mmap_path);
     void _map_input(std::uint8_t const &player_id, std::uint8_t const &input_id);
     void _highlight_button(std::uint8_t const &player_id, std::uint8_t const &input_id, bool const &highlight_on = false);
     void _input_capture();

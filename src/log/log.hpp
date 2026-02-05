@@ -11,17 +11,23 @@
 #endif
 
 #ifdef LOG_ENABLED
-    #include <cstdio>
-    #include <format>
-
+    // Dependencies
     #include <godot_cpp/variant/utility_functions.hpp>
     #include <godot_cpp/classes/control.hpp>
     #include <godot_cpp/classes/label.hpp>
     #include <godot_cpp/classes/engine.hpp>
     #include <godot_cpp/classes/scene_tree.hpp>
 
-    #define DBG_LOG_STD(fmt, ...) \
+    // C++ standard
+    #include <cstdio>
+    #include <format>
+    #include <iostream>
+
+    #define DBG_LOG_STD_PRINTF(fmt, ...) \
         std::printf("[DEBUG] " fmt, ##__VA_ARGS__);
+
+    #define DBG_LOG_STD_COUT(...) \
+        do { std::cout << "[DEBUG] " << __VA_ARGS__; } while (0)
 
     #define DBG_LOG_GODOT(fmt, ...) \
         godot::UtilityFunctions::print("[DEBUG] " fmt, ##__VA_ARGS__);
@@ -50,14 +56,16 @@
         dbg_label->set_text(dbg_str);
         return;
     }
-    inline void log(std::string dbg_str) { log(godot::String(dbg_str.c_str())); }
+    inline void log(const char* dbg_str) { log(godot::String(dbg_str)); }
+    inline void log(std::string dbg_str) { log(dbg_str.c_str()); }
 
     #define DBG_LOG_GODOT_UI(dbg_str)     log(dbg_str);
 #else
     #define EMPTY_FUNCTION_CALL(...) \
         do {} while (0)
 
-    #define DBG_LOG_STD           EMPTY_FUNCTION_CALL
+    #define DBG_LOG_STD_PRINTF    EMPTY_FUNCTION_CALL
+    #define DBG_LOG_STD_COUT      EMPTY_FUNCTION_CALL
     #define DBG_LOG_GODOT         EMPTY_FUNCTION_CALL
     #define DBG_LOG_GODOT_UI      EMPTY_FUNCTION_CALL
 #endif

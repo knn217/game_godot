@@ -8,3 +8,12 @@
 [submodule "dependencies/json"]
 	path = dependencies/json
 	url = https://github.com/nlohmann/json.git
+[submodule "dependencies/flatbuf"]
+	path = dependencies/flatbuf
+	url = https://github.com/google/flatbuffers.git
+[submodule "dependencies/glaze"]
+	path = dependencies/glaze
+	url = https://github.com/stephenberry/glaze.git
+[submodule "dependencies/mio"]
+	path = dependencies/mio
+	url = https://github.com/vimpunk/mio.git

@@ -1,7 +1,9 @@
 #pragma once
 
+// C++ standard
 #include <unordered_set>
 #include <set>
+#include <algorithm>
 
 // Declaring a custom comparator
 template<class T1, class T2>

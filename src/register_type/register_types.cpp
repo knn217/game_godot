@@ -1,12 +1,13 @@
+// Local headers
+#include "signal/signal_manager.h"
+#include "app/app.h"
 #include "register_types.h"
 
+// Dependencies
 #include <gdextension_interface.h>
 #include <godot_cpp/core/defs.hpp>
 #include <godot_cpp/godot.hpp>
 #include <godot_cpp/classes/engine.hpp>
-
-#include "signal/signal_manager.h"
-#include "app/app.h"
 
 using namespace godot;
 
@@ -24,8 +25,8 @@ void initialize_example_module(ModuleInitializationLevel p_level) {
 
     SignalManager* signal_manager = memnew(SignalManager);
     // App* app = memnew(App);
-    godot::Engine::get_singleton()->register_singleton("SignalManager", SignalManager::_get_singleton_ptr());
-    // godot::Engine::get_singleton()->register_singleton("App", App::_get_singleton_ptr());
+    godot::Engine::get_singleton()->register_singleton("SignalManager", SNGLTON_PTR(SignalManager));
+    // godot::Engine::get_singleton()->register_singleton("App", SNGLTON_PTR(App));
 }
 
 void uninitialize_example_module(ModuleInitializationLevel p_level) {
@@ -35,8 +36,8 @@ void uninitialize_example_module(ModuleInitializationLevel p_level) {
 
     // godot::Engine::get_singleton()->unregister_singleton("App");
     godot::Engine::get_singleton()->unregister_singleton("SignalManager");
-    // memdelete(App::_get_singleton_ptr());
-    memdelete(SignalManager::_get_singleton_ptr());
+    // memdelete(SNGLTON_PTR(App));
+    memdelete(SNGLTON_PTR(SignalManager));
 }
 
 extern "C" {

@@ -1,14 +1,32 @@
+// Local headers
+#include "define.h"
+#include "input_manager.h"
+#include "utils/utils.h"
+#include "log/log.hpp"
+
+// Dependencies
+#include <glaze/core/ostream_buffer.hpp>
+#include <glaze/core/istream_buffer.hpp>
+#include <glaze/core/opts.hpp>
+// #include <glaze/core/reflect.hpp>
+#include <glaze/json/write.hpp>
+#include <glaze/json/read.hpp>
+
+// C++ standard
 #include <bitset>
 #include <fstream>
 
-#include "log/log.hpp"
-#include "define.h"
-#include "input_manager.h"
+struct OptsInputJson : glz::opts {
+    bool prettify = true;
+    char indentation_char = ' ';
+    std::uint8_t indentation_width = 4;
+    // static constexprbool new_lines_in_arrays = false;
+};
 
 //----------------------------------------------------------------
 bool InputManager::configInput(const DeviceID& dev_id, const KeyID& key_id)
 {
-    if (e_pn == this->mWaitPlayerControl.first || e_control__key_n == this->mWaitPlayerControl.second) // there is no player input waiting config
+    if (e_pn == this->mWaitPlayerControl.mPlayer || e_control__key_n == this->mWaitPlayerControl.mControl) // there is no player input waiting config
         {return false;}
     InputDevKey input_dev_key(dev_id, key_id);
     this->mKeyMapControl.erase_key(input_dev_key); // erase the old index
@@ -36,12 +54,12 @@ void InputManager::toggleInputOn(const DeviceID& dev_id, const KeyID& key_id)
     if (!this->mKeyMapControl.has_key(input_dev_key))
         {return;}
     PlayerControl input_player = this->mKeyMapControl.get_value(input_dev_key);
-    if (!this->mInputActive[input_player.first])
+    if (!this->mInputActive[input_player.mPlayer])
         {return;}
-    this->mToggleInput[input_player.first] |= (1u << input_player.second);
-    this->updateSendFromToggle(input_player.first);
-    this->updateInternalFromSend(input_player.first);
-    // this->updateSavedFromSend(input_player.first);
+    this->mToggleInput[input_player.mPlayer] |= (1u << input_player.mControl);
+    this->updateSendFromToggle(input_player.mPlayer);
+    this->updateInternalFromSend(input_player.mPlayer);
+    // this->updateSavedFromSend(input_player.mPlayer);
     return;
 }
 //----------------------------------------------------------------
@@ -51,12 +69,12 @@ void InputManager::toggleInputOff(const DeviceID& dev_id, const KeyID& key_id)
     if (!this->mKeyMapControl.has_key(input_dev_key))
         {return;}
     PlayerControl input_player = this->mKeyMapControl.get_value(input_dev_key);
-    if (!this->mInputActive[input_player.first])
+    if (!this->mInputActive[input_player.mPlayer])
         {return;}
-    this->mToggleInput[input_player.first] &= ~(1u << input_player.second);
-    this->updateSendFromToggle(input_player.first);
-    this->updateInternalFromSend(input_player.first);
-    // this->updateSavedFromSend(input_player.first);
+    this->mToggleInput[input_player.mPlayer] &= ~(1u << input_player.mControl);
+    this->updateSendFromToggle(input_player.mPlayer);
+    this->updateInternalFromSend(input_player.mPlayer);
+    // this->updateSavedFromSend(input_player.mPlayer);
     return;
 }
 //----------------------------------------------------------------
@@ -92,26 +110,24 @@ std::string InputManager::getDebugStr(PlayerIndex index)
     return debug_str;
 }
 //----------------------------------------------------------------
-void InputManager::to_json(nlohmann::json& json_config) {
-    nlohmann::json json_input;
+void InputManager::to_json(glz::generic& json_config) {
     for (int i = 0; i < e_pn; i++){
         for (int j = 0; j < e_control__key_n; j++){
             InputDevKey input_dev_key = this->mKeyMapControl.get_safe_key(PlayerControl((PlayerIndex)i, (ControlEncoding)j));
-            json_input[i][j][SAVE_JSON__DEV_ID] = input_dev_key.first;
-            json_input[i][j][SAVE_JSON__KEY_ID] = input_dev_key.second;
+            json_config[SAVE_JSON__KEY_MAP_CONTROL][std::to_string(i)][std::to_string(j)][SAVE_JSON__DEV_ID] = input_dev_key.mDevId;
+            json_config[SAVE_JSON__KEY_MAP_CONTROL][std::to_string(i)][std::to_string(j)][SAVE_JSON__KEY_ID] = input_dev_key.mKeyId;
         }
     }
-    json_config = nlohmann::json{ {SAVE_JSON__KEY_MAP_CONTROL, json_input}};
 }
 //----------------------------------------------------------------
-void InputManager::from_json(const nlohmann::json& json_config) {
-    nlohmann::json json_input;
+void InputManager::from_json(const glz::generic& json_config) {
     if (!json_config.contains(SAVE_JSON__KEY_MAP_CONTROL))
         {return;}
-    json_config[SAVE_JSON__KEY_MAP_CONTROL].get_to(json_input);
     for (int i = 0; i < e_pn; i++){
         for (int j = 0; j < e_control__key_n; j++){
-            InputDevKey input_dev_key(json_input[i][j][SAVE_JSON__DEV_ID], json_input[i][j][SAVE_JSON__KEY_ID]);
+            InputDevKey input_dev_key(
+                json_config[SAVE_JSON__KEY_MAP_CONTROL][std::to_string(i)][std::to_string(j)][SAVE_JSON__DEV_ID].as<std::int32_t>(),
+                json_config[SAVE_JSON__KEY_MAP_CONTROL][std::to_string(i)][std::to_string(j)][SAVE_JSON__KEY_ID].as<KeyID>());
             this->mKeyMapControl.insert(input_dev_key, PlayerControl((PlayerIndex)i, (ControlEncoding)j));
         }
     }
@@ -119,35 +135,44 @@ void InputManager::from_json(const nlohmann::json& json_config) {
 //----------------------------------------------------------------
 bool InputManager::saveConfig(std::string file_name)
 {
-    std::ofstream output_file(file_name);
-    if (!output_file) {
-        DBG_LOG_STD("Error: Could not save config file: %s\n", file_name.c_str());
+    if (!Utils::create_parent_path(file_name)) {
+        DBG_LOG_STD_PRINTF("Error: Could not create path for config file: %s\n", file_name.c_str());
         return false;
     }
-
-    nlohmann::json json_config;
+    std::ofstream output_file(file_name);
+    if (!output_file) {
+        DBG_LOG_STD_PRINTF("Error: Could not save config file: %s\n", file_name.c_str());
+        return false;
+    }
+    glz::generic json_config;
     this->to_json(json_config);
-    std::string json_config_str = json_config.dump(4, ' ', true);
-    output_file.write(json_config_str.c_str(), json_config_str.length());
-    output_file.close(); // close file after saving
+    glz::basic_ostream_buffer<std::ofstream> output_buffer(output_file);
+    auto error = glz::write<OptsInputJson{.prettify = true}>(json_config, output_buffer);
+    if (error) {
+        DBG_LOG_STD_PRINTF("Error: Could not write JSON file: %s\n", file_name.c_str());
+        // std::string descriptive_error = glz::format_error(error, output_buffer);
+        // DBG_LOG_STD_PRINTF("Error: %s\n", descriptive_error.c_str());
+        return false;
+    }
     return true;
 }
 //----------------------------------------------------------------
 bool InputManager::loadConfig(std::string file_name)
 {
     std::ifstream input_file(file_name);
-    if (!input_file.is_open()) {
-        DBG_LOG_STD("Could not load config file: %s\n", file_name.c_str());
+    if (!input_file.good()) {
+        DBG_LOG_STD_PRINTF("Could not load config file: %s\n", file_name.c_str());
         return false;
     }
-
-    std::string content((std::istreambuf_iterator<char>(input_file)), std::istreambuf_iterator<char>());
-    nlohmann::json json_config = nlohmann::json::parse(content, nullptr, false);
-    if (json_config.is_discarded()) {
-        DBG_LOG_STD("Error: Could not parse invalid JSON file: %s\n", file_name.c_str());
+    glz::generic json_config;
+    glz::basic_istream_buffer<std::ifstream> input_buffer(input_file);
+    auto error = glz::read_json(json_config, input_buffer);
+    if (error) {
+        DBG_LOG_STD_PRINTF("Error: Could not parse invalid JSON file: %s\n", file_name.c_str());
+        // std::string descriptive_error = glz::format_error(error, input_buffer);
+        // DBG_LOG_STD_PRINTF("Error: %s\n", descriptive_error.c_str());
         return false;
     }
-
     this->from_json(json_config);
     return true;
 }

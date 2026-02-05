@@ -1,15 +1,18 @@
 #pragma once
 
-#include <godot_cpp/classes/node.hpp>
-#include <godot_cpp/classes/input_event.hpp>
-#include <godot_cpp/classes/config_file.hpp>
-#include <godot_cpp/classes/file_access.hpp>
-
+// Local headers
 // #include "singleton/singleton.h"
 #include "gui/gui.h"
 #include "thread/thread_manager.h"
 #include "input/input_manager.h"
 #include "input/define.h"
+#include "language/language.h"
+
+// Dependencies
+#include <godot_cpp/classes/node.hpp>
+#include <godot_cpp/classes/input_event.hpp>
+#include <godot_cpp/classes/config_file.hpp>
+#include <godot_cpp/classes/file_access.hpp>
 
 class App : public godot::Node
         // , public Singleton<App>
@@ -43,6 +46,7 @@ private:
     GUI::Gui* mGui{nullptr};
     // ThreadManager mThreadManager;
     InputManager *mInputManager{nullptr};
+    LanguageManager *mLangManager{nullptr};
     godot::String mDebugStr{""};
     // godot::ConfigFile mConfigFile;
     // Level* m_active_level{ nullptr };

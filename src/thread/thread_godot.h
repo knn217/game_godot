@@ -1,5 +1,6 @@
 #pragma once
 
+// Dependencies
 #include <godot_cpp/classes/node.hpp>
 #include <godot_cpp/classes/thread.hpp>
 

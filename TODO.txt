@@ -1,0 +1,4 @@
+- Add voxel engine
+- Add version validation with hashing
+- Add online connection
+- Add common loading screen

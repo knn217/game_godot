@@ -1,11 +1,13 @@
 #if defined(_WIN32) || defined(_WIN64)
 /*
+// Local headers
+#include "log/log.hpp"
+#include "utils_win.h"
+
+// C++ standard
 #include <Windows.h>
 #include <commctrl.h> // for SetWindowSubclass
 #include <iostream>
-
-#include "log/log.hpp"
-#include "utils_win.h"
 
 #define SUBCLASS_SYNC_USER_DATA_HWND    "hwnd_syncing"
 
@@ -50,7 +52,7 @@ LRESULT CALLBACK MySubclassProc(HWND hwnd_passing, UINT msg, WPARAM wParam, LPAR
         // - SendMessage: Message is processed faster
         // - PostMessage: Sending thread gets back to work faster
         SendMessage(hwnd_syncing, msg, (WPARAM)hwnd_passing, lParam);
-        DBG_LOG_STD("Sent message (%u) to hwnd_syncing afterward\n", msg);
+        DBG_LOG_STD_PRINTF("Sent message (%u) to hwnd_syncing afterward\n", msg);
     }
 
     // Let the hwnd_passing process the message normally
