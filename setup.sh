@@ -158,7 +158,7 @@ build_flatBuffer(){
 
     CMAKE_CONFIG=Release
     # Build the flatc binary for compiling the flatbuffer header
-    mkdir ./build/${CMAKE_CONFIG}
+    mkdir -p $ScriptDir/dependencies/flatbuf/build/${CMAKE_CONFIG}
     cd $ScriptDir/dependencies/flatbuf/build/${CMAKE_CONFIG}
     cmake -S ../.. -B . -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=${CMAKE_CONFIG} || \
     cmake -S ../.. -B . -G "Visual Studio 17 2022" -DCMAKE_BUILD_TYPE=${CMAKE_CONFIG} || \
