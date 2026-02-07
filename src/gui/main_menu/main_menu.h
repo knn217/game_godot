@@ -1,8 +1,12 @@
 #pragma once
 
+// Local headers
+#include "connection/lobby.h"
+
 // Dependencies
 #include <godot_cpp/variant/string.hpp>
 #include <godot_cpp/classes/control.hpp>
+#include <godot_cpp/classes/line_edit.hpp>
 
 // C++ standard
 #include <vector>
@@ -39,6 +43,9 @@ private:
     void _create_back_button();
     void _load_main();
     void _load_start();
+    void _load_online();
+    void on_join_pressed(Lobby *lobby, LineEdit *ip_input);
+    void on_send_pressed(Lobby *lobby, LineEdit *ms_input);
     void _load_settings();
     void _load_language();
     void _load_inputs();

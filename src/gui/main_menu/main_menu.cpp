@@ -67,6 +67,9 @@ namespace GUI{
         case e_start:
             this->_load_start();
             break;
+        case e_online:
+            this->_load_online();
+            break;
         case e_settings:
             this->_load_settings();
             break;
@@ -132,6 +135,7 @@ namespace GUI{
 
         // [2] Create buttons
         MenuButton buttons[] = {{e_start,       e_ntry__gui_start},
+                                {e_online,      e_ntry__gui_online},
                                 {e_settings,    e_ntry__gui_settings},
                                 {e_exit,        e_ntry__gui_exit}};
         for (auto const &button : buttons){
@@ -150,6 +154,68 @@ namespace GUI{
     void MainMenu::_load_start()
     {
         this->_create_back_button();
+    }
+
+    void MainMenu::_load_online()
+    {
+        // [1] Setup containers for centered vertical buttons
+        this->_create_root_menu();
+        godot::Node *center_v_container = create_container_center_vert(this->mRootMenu);
+        Lobby *temp_lobby = nullptr;
+        Button *host_btn = nullptr;
+        Button *join_btn = nullptr;
+        Button *send_btn = nullptr;
+        LineEdit *ip_input = nullptr;
+        LineEdit *ms_input = nullptr;
+        Utils::create_child_node_runtime(this->mRootMenu, temp_lobby);
+        Utils::create_child_node_runtime(center_v_container, host_btn);
+        Utils::create_child_node_runtime(center_v_container, join_btn);
+        Utils::create_child_node_runtime(center_v_container, ip_input);
+        Utils::create_child_node_runtime(center_v_container, send_btn);
+        Utils::create_child_node_runtime(center_v_container, ms_input);
+        // 2. Connect UI signals to your C++ methods
+        if (host_btn) {
+            host_btn->set_text("HOST");
+            host_btn->connect("pressed", callable_mp(temp_lobby, &Lobby::host_game));
+            // host_btn->connect("pressed", Callable(this, "host_game"));
+        }
+        if (join_btn) {
+            // We use a lambda or a wrapper since join_game needs an argument
+            join_btn->set_text("JOIN");
+            join_btn->connect("pressed", callable_mp(this, &MainMenu::on_join_pressed).bind(temp_lobby, ip_input));
+            // join_btn->connect("pressed", Callable(this, "on_join_pressed"));
+        }
+        if (send_btn) {
+            // We use a lambda or a wrapper since join_game needs an argument
+            send_btn->set_text("SEND");
+            send_btn->connect("pressed", callable_mp(this, &MainMenu::on_send_pressed).bind(temp_lobby, ms_input));
+            // send_btn->connect("pressed", Callable(this, "on_join_pressed"));
+        }
+        // [2] Create back button
+        this->_create_back_button();
+    }
+
+    void MainMenu::on_join_pressed(Lobby *lobby, LineEdit *ip_input)
+    {
+        if (ip_input) {
+            String text = ip_input->get_text();
+            if (text.is_empty()) { text = "127.0.0.1"; }
+            lobby->join_game(text);
+        }
+    }
+
+    void MainMenu::on_send_pressed(Lobby *lobby, LineEdit *ms_input)
+    {
+        if (ms_input) {
+            String text = ms_input->get_text();
+            if (!text.is_empty()) {
+                // 2. Call your RPC sender
+                lobby->send_chat_message(text);
+                
+                // 3. Clear the box
+                ms_input->clear();
+            }
+        }
     }
 
     void MainMenu::_load_settings()

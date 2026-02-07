@@ -139,7 +139,7 @@ void App::apply_default_settings()
     godot::Engine* engine{ godot::Engine::get_singleton() };
 
     display_server->window_set_vsync_mode(godot::DisplayServer::VSYNC_DISABLED, 0); // disable vsync
-    engine->set_max_fps(30);
+    engine->set_max_fps(60);
 }
 
 void App::_save_config() {

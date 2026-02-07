@@ -1,7 +1,8 @@
 // Local headers
+#include "register_types.h"
 #include "signal/signal_manager.h"
 #include "app/app.h"
-#include "register_types.h"
+#include "connection/lobby.h"
 
 // Dependencies
 #include <gdextension_interface.h>
@@ -22,6 +23,7 @@ void initialize_example_module(ModuleInitializationLevel p_level) {
     ClassDB::register_runtime_class<App>();
     ClassDB::register_runtime_class<GUI::Gui>();
     ClassDB::register_runtime_class<GUI::MainMenu>();
+    ClassDB::register_runtime_class<Lobby>();
 
     SignalManager* signal_manager = memnew(SignalManager);
     // App* app = memnew(App);
