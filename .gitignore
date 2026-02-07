@@ -1,5 +1,6 @@
 resources/input
 godot_project/resources
+resources/language/memmap/
 src/language/generated/
 symlink/
 

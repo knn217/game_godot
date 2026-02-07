@@ -12,8 +12,10 @@
 #include <windows.h>
 #elif defined(__APPLE__)
 #include <mach-o/dyld.h>
+#include <pthread.h>
 #elif defined(__linux__)
 #include <unistd.h>
+#include <sys/prctl.h>
 #endif
 
 namespace Utils{
@@ -35,6 +37,20 @@ namespace Utils{
         return std::filesystem::path(std::string(buffer, len)).parent_path();
 #else
 #error Unsupported platform
+#endif
+    }
+
+    void set_process_name(const char* name)
+    {
+#if defined(_WIN32) || defined(_WIN64)
+        // Windows: Sets the title of the console window
+        SetConsoleTitleA(name);
+#elif defined(__linux__)
+        // Linux: Sets the process name (max 16 chars)
+        prctl(PR_SET_NAME, name, 0, 0, 0);
+#elif defined(__APPLE__)
+        // macOS: Sets the thread name for the main thread
+        pthread_setname_np(name);
 #endif
     }
 

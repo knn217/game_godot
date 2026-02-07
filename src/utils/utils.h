@@ -58,6 +58,7 @@ namespace Utils{
     }
 
     std::filesystem::path get_exe_dir();
+    void set_process_name(const char* name);
     godot::Ref<godot::Texture2D> load_external_texture(std::string const &img_path);
     godot::TextureRect* add_icon(godot::Control* const control_ptr, std::string const &icon_path);
     bool create_parent_path(std::filesystem::path const &file_path);

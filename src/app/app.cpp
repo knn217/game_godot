@@ -1,5 +1,6 @@
 // Local headers
 #include "app.h"
+#include "define.h"
 #include "log/log.hpp"
 #include "signal/define.h"
 #include "signal/signal_manager.h"
@@ -32,6 +33,7 @@ void App::_enter_tree()
     // Change dir to current exe's dir
     std::filesystem::path exe_path = Utils::get_exe_dir();
     std::filesystem::current_path(exe_path);
+    Utils::set_process_name(APP_NAME);
     DBG_LOG_GODOT("Current dir: ", exe_path.string().c_str());
     // Set name
     this->set_name("App");
