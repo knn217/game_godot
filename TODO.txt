@@ -1,4 +1,6 @@
 - Add voxel engine
+- Add multithreading
 - Add version validation with hashing
 - Add online connection
 - Add common loading screen
+- Add runtime scripting (maybe custom lang)
