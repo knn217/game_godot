@@ -17,3 +17,6 @@
 [submodule "dependencies/mio"]
 	path = dependencies/mio
 	url = https://github.com/vimpunk/mio.git
+[submodule "dependencies/bspool"]
+	path = dependencies/bspool
+	url = https://github.com/bshoshany/thread-pool.git
