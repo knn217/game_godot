@@ -104,8 +104,8 @@ set_target_properties(${PROJECT_NAME}
     # This option tells CMake to place the compile-time PDB file for the target in the specified directory.
     # The compile-time PDB file contains debugging information that can be used to debug the target while it is being built.
     CMAKE_COMPILE_PDB_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib
-    # This option tells CMake to set the output name for the target to the specified value.
-    OUTPUT_NAME "${gde_lib_name}"
+    # These options format the output name.
+    OUTPUT_NAME ${PROJECT_NAME}.${CMAKE_SYSTEM_NAME}.$<CONFIG>.${CMAKE_SYSTEM_PROCESSOR}
 )
 
 # include

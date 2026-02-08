@@ -38,7 +38,7 @@ main(){
     # gd_build
     # build $CMAKE_CONFIG $ScriptDir/dependencies/godot-cpp cmake-build
     build $CMAKE_CONFIG $ScriptDir build
-    # gd_link
+    gd_link
     gd_export
     gd_run
     choices
@@ -213,7 +213,8 @@ gd_link(){
     # Create symlink from the GDExtension binary to the godot project
     mkdir -p $ScriptDir/godot_project/symlink/export/
     (ln -sf $ScriptDir/resources $ScriptDir/godot_project/) || exit $?
-    (ln -sf $ScriptDir/bin/* $ScriptDir/godot_project/symlink/) || exit $?
+    (ln -sf $ScriptDir/*.gdextension $ScriptDir/godot_project/symlink/) || exit $?
+    (ln -sf $ScriptDir/build/Debug/lib/* $ScriptDir/godot_project/symlink/) || exit $?
     (ln -sf $ScriptDir/dependencies/godot/bin/*.template_* $ScriptDir/godot_project/symlink/export/) || exit $?
 }
 
