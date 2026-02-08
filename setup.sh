@@ -38,6 +38,7 @@ main(){
     # gd_build
     # build $CMAKE_CONFIG $ScriptDir/dependencies/godot-cpp cmake-build
     build $CMAKE_CONFIG $ScriptDir build
+    # gd_link
     gd_export
     gd_run
     choices
@@ -173,14 +174,15 @@ build(){
 
     mkdir -p $CMAKE_DIR/$BUILD_DIR/${CMAKE_CONFIG}
     cd $CMAKE_DIR/$BUILD_DIR/${CMAKE_CONFIG}
-    local COMMON_SETTINGS="
+    local COMMON_SETTINGS=(
         -S ../.. 
         -B . 
-        --log-level=VERBOSE 
-        --trace-expand 
-        -DCMAKE_BUILD_TYPE=${CMAKE_CONFIG}"
-    cmake $COMMON_SETTINGS -G "Unix Makefiles" || \
-    cmake $COMMON_SETTINGS -G "Visual Studio 17 2022" || \
+        # --log-level=VERBOSE 
+        # --trace-expand 
+        -DCMAKE_BUILD_TYPE=${CMAKE_CONFIG}
+    )
+    cmake "${COMMON_SETTINGS[@]}" -G "Unix Makefiles" || \
+    cmake "${COMMON_SETTINGS[@]}" -G "Visual Studio 17 2022" || \
     exit $?
     make -j ${JOBS}
 

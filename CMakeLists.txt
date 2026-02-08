@@ -93,17 +93,17 @@ set_target_properties(${PROJECT_NAME}
     # This can improve the performance of the target by optimizing code across multiple functions.
     CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE ON
     # This option tells CMake to place the static library archive for the target in the specified directory.
-    ARCHIVE_OUTPUT_DIRECTORY "${GDEXTENSION_LIB_PATH}"
+    ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib
     # This option tells CMake to place the shared library for the target in the specified directory.
-    LIBRARY_OUTPUT_DIRECTORY "${GDEXTENSION_LIB_PATH}"
+    LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib
     # This option tells CMake to place the runtime library for the target in the specified directory.
-    RUNTIME_OUTPUT_DIRECTORY "${GDEXTENSION_LIB_PATH}"
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib
     # This option tells CMake to place the program database (PDB) file for the target in the specified directory. 
     # The PDB file contains debugging information for the target.
-    CMAKE_PDB_OUTPUT_DIRECTORY "${GDEXTENSION_LIB_PATH}"
+    CMAKE_PDB_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib
     # This option tells CMake to place the compile-time PDB file for the target in the specified directory.
     # The compile-time PDB file contains debugging information that can be used to debug the target while it is being built.
-    CMAKE_COMPILE_PDB_OUTPUT_DIRECTORY "${GDEXTENSION_LIB_PATH}"
+    CMAKE_COMPILE_PDB_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib
     # This option tells CMake to set the output name for the target to the specified value.
     OUTPUT_NAME "${gde_lib_name}"
 )
