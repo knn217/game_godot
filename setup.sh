@@ -3,6 +3,8 @@
 ScriptDir=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 
 CONFIG=debug
+SCONS_CONFIG=target_debug
+CMAKE_CONFIG=Debug
 ENGINE=false
 DUMP=false
 BUILD=false
@@ -28,11 +30,14 @@ jobs:
 
 main(){
     parse "$@"
+    set_config
     choices
     submodule
     gd_build_engine
-    build_flatBuffer
-    gd_build
+    build Release $ScriptDir/dependencies/flatbuf build
+    # gd_build
+    # build $CMAKE_CONFIG $ScriptDir/dependencies/godot-cpp cmake-build
+    build $CMAKE_CONFIG $ScriptDir build
     gd_export
     gd_run
     choices
@@ -67,12 +72,14 @@ parse(){
 
 choices(){
     echo "================="
-    echo "CONFIG:   $CONFIG"
-    echo "ENGINE:   $ENGINE"
-    echo "DUMP:     $DUMP"
-    echo "BUILD:    $BUILD"
-    echo "RUN:      $RUN"
-    echo "JOBS:     $JOBS"
+    echo "CONFIG:           $CONFIG"
+    echo "SCONS_CONFIG:     $SCONS_CONFIG"
+    echo "CMAKE_CONFIG:     $CMAKE_CONFIG"
+    echo "ENGINE:           $ENGINE"
+    echo "DUMP:             $DUMP"
+    echo "BUILD:            $BUILD"
+    echo "RUN:              $RUN"
+    echo "JOBS:             $JOBS"
     echo "================="
 }
 
@@ -122,12 +129,13 @@ gd_build_engine(){
 
     TEMPLATE_CAHCE_DIR="$ScriptDir/cache/engine/$CONFIG"
     mkdir -p $TEMPLATE_CAHCE_DIR
-    sub_proc scons_cf \
+    sub_proc scons \
         "--config=force" \
         "--implicit-deps-changed" \
         "-j$JOBS" \
         "redirect_build_objects=no" \
         "werror=yes" \
+        "target=$SCONS_CONFIG" \
         "disable_path_overrides=no" \
         "cache_path=$TEMPLATE_CAHCE_DIR" \
         "cache_limit=2048"  # limit cache to 2GB
@@ -150,28 +158,23 @@ gd_build_engine(){
     fi
 }
 
-build_flatBuffer(){
+build(){
     if [ "$BUILD" = "false" ]; then
         return
     fi
-    echo "Building flatbuffer ..."
+    local CMAKE_CONFIG="$1"
+    local CMAKE_DIR="$2"
+    local BUILD_DIR="$3"
+    echo "Building ${CMAKE_CONFIG} at ${CMAKE_DIR} ..."
 
-    CMAKE_CONFIG=Release
-    # Build the flatc binary for compiling the flatbuffer header
-    mkdir -p $ScriptDir/dependencies/flatbuf/build/${CMAKE_CONFIG}
-    cd $ScriptDir/dependencies/flatbuf/build/${CMAKE_CONFIG}
+    mkdir -p $CMAKE_DIR/$BUILD_DIR/${CMAKE_CONFIG}
+    cd $CMAKE_DIR/$BUILD_DIR/${CMAKE_CONFIG}
     cmake -S ../.. -B . -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=${CMAKE_CONFIG} || \
     cmake -S ../.. -B . -G "Visual Studio 17 2022" -DCMAKE_BUILD_TYPE=${CMAKE_CONFIG} || \
     exit $?
     make -j ${JOBS}
 
-    # Run flatc compiler on the flatbuffer data file
-    $ScriptDir/dependencies/flatbuf/build/Release/flatc \
-        --cpp \
-        -o $ScriptDir/src/language/generated/ \
-        $ScriptDir/src/language/language.fbs
-
-    echo "Finished building flatbuffer"
+    echo "Finished building ${CMAKE_CONFIG} at ${CMAKE_DIR}"
 }
 
 gd_build(){
@@ -181,11 +184,12 @@ gd_build(){
     # Build GDExtensions from the files in ./src
     cd $ScriptDir
     # Declare build_library=no to avoid rebuilding godot-cpp
-    scons_cf \
+    scons \
         "--config=force" \
         "--implicit-deps-changed" \
         "-j$JOBS" \
         "build_library=yes" \
+        "target=$SCONS_CONFIG" \
         "custom_api_file=$ScriptDir/gdextension_api/extension_api.json" \
         # "werror=yes" \
 
@@ -244,12 +248,13 @@ gd_run(){
         ) || exit $?
 }
 
-scons_cf(){
+set_config(){
     case "$CONFIG" in
-        debug | editor ) (scons target=template_debug debug_symbols=yes -j$JOBS "$@" ) || exit $? ;;
-        release        ) (scons target=template_release -j$JOBS "$@" ) || exit $? ;;
+        debug | editor ) CMAKE_CONFIG=Debug  ; SCONS_CONFIG=template_debug  ;;
+        release        ) CMAKE_CONFIG=Release; SCONS_CONFIG=template_release;;
         * ) echo "Invalid build config" ; exit 1 ;;
     esac
 }
+
 
 main "$@"

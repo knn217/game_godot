@@ -1,25 +1,25 @@
 cmake_minimum_required(VERSION 3.13)
 
-
-if(WIN32)
-    #add_compile_options(-fsanitize=address)
-endif(WIN32)
-
+# Setup settings
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_SKIP_RPATH TRUE)  # Prevents CMake from setting any RPATH
+# Setup paths **NOTE: CMAKE_SOURCE_DIR always refer to the top level CMakeLists.txt
+set(dep_godot_cpp   ${CMAKE_SOURCE_DIR}/dependencies/godot-cpp)
+set(dep_glaze       ${CMAKE_SOURCE_DIR}/dependencies/glaze)
+set(dep_flatbuf     ${CMAKE_SOURCE_DIR}/dependencies/flatbuf)
+set(dep_mio         ${CMAKE_SOURCE_DIR}/dependencies/mio)
+set(SHARED_LIB_GODOT "gdgame")
 if(UNIX)
     set(CMAKE_C_COMPILER "gcc")
     set(CMAKE_CXX_COMPILER "g++")
 endif(UNIX)
 
-set(SHARED_LIB_GODOT gdgame)
+if(WIN32)
+    #add_compile_options(-fsanitize=address)
+endif(WIN32)
+
 project(${SHARED_LIB_GODOT})
-
-# Setup settings
-set(CMAKE_CXX_STANDARD 23)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_SKIP_RPATH TRUE)  # Prevents CMake from setting any RPATH
-
-# Setup paths **NOTE: CMAKE_SOURCE_DIR always refer to the top level CMakeLists.txt
-set(godot_cpp ${CMAKE_SOURCE_DIR}/dependencies/godot-cpp)
 
 file(GLOB_RECURSE gdext_sources CONFIGURE_DEPENDS 
     "${CMAKE_SOURCE_DIR}/src/*.h"
@@ -29,6 +29,10 @@ file(GLOB_RECURSE gdext_sources CONFIGURE_DEPENDS
 
 # dynamic library for game to use
 add_library(${PROJECT_NAME} SHARED ${gdext_sources})
+
+# Run flatc before building
+add_subdirectory(${CMAKE_SOURCE_DIR}/src/language)
+add_dependencies(${PROJECT_NAME} language_fbs)
 
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$(Configuration)")
 
@@ -80,14 +84,17 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     ${CMAKE_SOURCE_DIR}/src
     ${CMAKE_SOURCE_DIR}/src/utils
 
-    ${godot_cpp}/gdextension
-    ${godot_cpp}/include
-    ${godot_cpp}/gen/include
+    ${dep_godot_cpp}/gdextension
+    ${dep_godot_cpp}/include
+    ${dep_godot_cpp}/gen/include
+    ${dep_glaze}/include
+    ${dep_flatbuf}/include
+    ${dep_mio}/include
 )
 
 # link dynamic libs
 target_link_directories(${PROJECT_NAME} PRIVATE 
-    ${godot_cpp}/bin
+    ${dep_godot_cpp}/bin
 )
 
 # link libs
@@ -103,6 +110,12 @@ $<$<PLATFORM_ID:Windows>:
 >
 
 $<$<PLATFORM_ID:Linux>:
-   
+   $<$<CONFIG:Debug>:
+        godot-cpp.linux.template_debug.x86_64
+    >
+
+    $<$<CONFIG:Release>:
+        godot-cpp.linux.template_release.x86_64
+    >
 >
 )
