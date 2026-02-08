@@ -4,11 +4,6 @@ cmake_minimum_required(VERSION 3.13)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_SKIP_RPATH TRUE)  # Prevents CMake from setting any RPATH
-# Setup paths **NOTE: CMAKE_SOURCE_DIR always refer to the top level CMakeLists.txt
-set(dep_godot_cpp   ${CMAKE_SOURCE_DIR}/dependencies/godot-cpp)
-set(dep_glaze       ${CMAKE_SOURCE_DIR}/dependencies/glaze)
-set(dep_flatbuf     ${CMAKE_SOURCE_DIR}/dependencies/flatbuf)
-set(dep_mio         ${CMAKE_SOURCE_DIR}/dependencies/mio)
 set(SHARED_LIB_GODOT "gdgame")
 if(UNIX)
     set(CMAKE_C_COMPILER "gcc")
@@ -20,6 +15,40 @@ if(WIN32)
 endif(WIN32)
 
 project(${SHARED_LIB_GODOT})
+
+include(FetchContent)
+FetchContent_Declare(
+    godot-cpp
+    GIT_REPOSITORY https://github.com/godotengine/godot-cpp.git
+    GIT_TAG        c6bf465ca674e296aee9aaf3ba4107d1feb38ba0
+)
+FetchContent_Declare(
+    flatbuffers
+    GIT_REPOSITORY https://github.com/google/flatbuffers.git
+    GIT_TAG        8914d06ab7123167424438cf293bb349833bcb7d
+)
+FetchContent_Declare(
+    glaze
+    GIT_REPOSITORY https://github.com/stephenberry/glaze.git
+    GIT_TAG        ddea99c503ac4578cf556e2f6ac0b64e0d9d470f
+)
+FetchContent_Declare(
+    mio
+    GIT_REPOSITORY https://github.com/vimpunk/mio.git
+    GIT_TAG        8b6b7d878c89e81614d05edca7936de41ccdd2da
+)
+FetchContent_Declare(
+    thread-pool
+    GIT_REPOSITORY https://github.com/bshoshany/thread-pool.git
+    GIT_TAG        bd4533f1f70c2b975cbd5769a60d8eaaea1d2233
+)
+FetchContent_MakeAvailable(
+    godot-cpp
+    flatbuffers
+    glaze
+    mio
+    thread-pool
+)
 
 file(GLOB_RECURSE gdext_sources CONFIGURE_DEPENDS 
     "${CMAKE_SOURCE_DIR}/src/*.h"
@@ -84,38 +113,15 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     ${CMAKE_SOURCE_DIR}/src
     ${CMAKE_SOURCE_DIR}/src/utils
 
-    ${dep_godot_cpp}/gdextension
-    ${dep_godot_cpp}/include
-    ${dep_godot_cpp}/gen/include
-    ${dep_glaze}/include
-    ${dep_flatbuf}/include
-    ${dep_mio}/include
-)
-
-# link dynamic libs
-target_link_directories(${PROJECT_NAME} PRIVATE 
-    ${dep_godot_cpp}/bin
+    ${godot-cpp_SOURCE_DIR}/gdextension
+    ${godot-cpp_SOURCE_DIR}/include
+    ${godot-cpp_SOURCE_DIR}/gen/include
+    ${glaze_SOURCE_DIR}/include
+    ${flatbuffers_SOURCE_DIR}/include
+    ${mio_SOURCE_DIR}/include
 )
 
 # link libs
-target_link_libraries(${PROJECT_NAME} 
-$<$<PLATFORM_ID:Windows>:
-    $<$<CONFIG:Debug>:
-        libgodot-cpp.windows.template_debug.x86_64
-    >
-
-    $<$<CONFIG:Release>:
-        libgodot-cpp.windows.template_release.x86_64
-    >
->
-
-$<$<PLATFORM_ID:Linux>:
-   $<$<CONFIG:Debug>:
-        godot-cpp.linux.template_debug.x86_64
-    >
-
-    $<$<CONFIG:Release>:
-        godot-cpp.linux.template_release.x86_64
-    >
->
+target_link_libraries(${PROJECT_NAME} PRIVATE
+        godot-cpp
 )

@@ -34,7 +34,7 @@ main(){
     choices
     submodule
     gd_build_engine
-    build Release $ScriptDir/dependencies/flatbuf build
+    # build Release $ScriptDir/dependencies/flatbuf build
     # gd_build
     # build $CMAKE_CONFIG $ScriptDir/dependencies/godot-cpp cmake-build
     build $CMAKE_CONFIG $ScriptDir build

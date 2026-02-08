@@ -4,7 +4,7 @@ set(GEN_HEADER ${GEN_DIR}/language_generated.h)
 
 add_custom_command(
     OUTPUT ${GEN_HEADER}
-    COMMAND ${dep_flatbuf}/build/Release/flatc
+    COMMAND ${flatbuffers_BINARY_DIR}/flatc
             --cpp
             -o ${GEN_DIR}
             ${FBS_INPUT}
