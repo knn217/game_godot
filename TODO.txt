@@ -1,5 +1,5 @@
 - Add voxel engine
-- Switch to cmake
+- Switch to modules
 - Add multithreading
 - Add version validation with hashing
 - Add online connection
