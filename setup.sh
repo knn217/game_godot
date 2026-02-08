@@ -111,6 +111,10 @@ gd_build_engine(){
     if [ "$ENGINE" = "false" ]; then
         return
     fi
+    mkdir -p $ScriptDir/dependencies/godot
+    git clone https://github.com/knn217/godot.git \
+        -b Return-raw-keyboard-ID-on-Windows \
+        $ScriptDir/dependencies/godot
     # Build Godot in a different proccess to capture the terminal output
     cd $ScriptDir/dependencies/godot
     ENGINE_CAHCE_DIR="$ScriptDir/cache/engine/editor"
@@ -169,8 +173,14 @@ build(){
 
     mkdir -p $CMAKE_DIR/$BUILD_DIR/${CMAKE_CONFIG}
     cd $CMAKE_DIR/$BUILD_DIR/${CMAKE_CONFIG}
-    cmake -S ../.. -B . -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=${CMAKE_CONFIG} || \
-    cmake -S ../.. -B . -G "Visual Studio 17 2022" -DCMAKE_BUILD_TYPE=${CMAKE_CONFIG} || \
+    local COMMON_SETTINGS="
+        -S ../.. 
+        -B . 
+        --log-level=VERBOSE 
+        --trace-expand 
+        -DCMAKE_BUILD_TYPE=${CMAKE_CONFIG}"
+    cmake $COMMON_SETTINGS -G "Unix Makefiles" || \
+    cmake $COMMON_SETTINGS -G "Visual Studio 17 2022" || \
     exit $?
     make -j ${JOBS}
 

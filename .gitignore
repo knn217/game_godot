@@ -3,6 +3,7 @@ godot_project/resources
 resources/language/memmap/
 src/language/generated/
 symlink/
+./dependencies/
 
 # Prerequisites
 *.d
