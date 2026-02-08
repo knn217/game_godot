@@ -2,6 +2,7 @@
 
 // C++ standard
 #include <cstdint>
+#include <cstddef>
 
 // Path
 #define PATH__LANGUAGE                      "res://resources/language/"

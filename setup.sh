@@ -32,7 +32,6 @@ main(){
     parse "$@"
     set_config
     choices
-    submodule
     gd_build_engine
     # build Release $ScriptDir/dependencies/flatbuf build
     # gd_build
@@ -73,6 +72,7 @@ parse(){
 
 choices(){
     echo "================="
+    echo "OS:               $OSTYPE"
     echo "CONFIG:           $CONFIG"
     echo "SCONS_CONFIG:     $SCONS_CONFIG"
     echo "CMAKE_CONFIG:     $CMAKE_CONFIG"
@@ -82,11 +82,6 @@ choices(){
     echo "RUN:              $RUN"
     echo "JOBS:             $JOBS"
     echo "================="
-}
-
-submodule(){
-    cd $ScriptDir
-    git submodule update --init --recursive
 }
 
 sub_proc(){
@@ -118,6 +113,10 @@ gd_build_engine(){
         $ScriptDir/dependencies/godot
     # Build Godot in a different proccess to capture the terminal output
     cd $ScriptDir/dependencies/godot
+    if [[ "$OSTYPE" == "msys" ]]; then
+        echo "MSYS on Windows detected"
+        python misc/scripts/install_d3d12_sdk_windows.py
+    fi
     ENGINE_CAHCE_DIR="$ScriptDir/cache/engine/editor"
     mkdir -p $ENGINE_CAHCE_DIR
     sub_proc scons \
@@ -181,10 +180,8 @@ build(){
         # --trace-expand 
         -DCMAKE_BUILD_TYPE=${CMAKE_CONFIG}
     )
-    cmake "${COMMON_SETTINGS[@]}" -G "Unix Makefiles" || \
-    cmake "${COMMON_SETTINGS[@]}" -G "Visual Studio 17 2022" || \
-    exit $?
-    make -j ${JOBS}
+    cmake "${COMMON_SETTINGS[@]}" || exit $?
+    cmake --build ./ --parallel ${JOBS}
 
     echo "Finished building ${CMAKE_CONFIG} at ${CMAKE_DIR}"
 }
@@ -212,9 +209,8 @@ gd_build(){
 gd_link(){
     # Create symlink from the GDExtension binary to the godot project
     mkdir -p $ScriptDir/godot_project/symlink/export/
-    (ln -sf $ScriptDir/resources $ScriptDir/godot_project/) || exit $?
     (ln -sf $ScriptDir/*.gdextension $ScriptDir/godot_project/symlink/) || exit $?
-    (ln -sf $ScriptDir/build/Debug/lib/* $ScriptDir/godot_project/symlink/) || exit $?
+    (ln -sf $ScriptDir/build/$CMAKE_CONFIG/lib/* $ScriptDir/godot_project/symlink/) || exit $?
     (ln -sf $ScriptDir/dependencies/godot/bin/*.template_* $ScriptDir/godot_project/symlink/export/) || exit $?
 }
 
@@ -222,6 +218,7 @@ gd_export(){
     # Export resources
     mkdir -p $ScriptDir/godot_project/export/linux/
     mkdir -p $ScriptDir/godot_project/export/Windows/
+    (cp -rf $ScriptDir/resources $ScriptDir/godot_project/) || exit $?
     (cp -rf $ScriptDir/resources $ScriptDir/godot_project/export/linux/) || exit $?
     (cp -rf $ScriptDir/resources $ScriptDir/godot_project/export/Windows/) || exit $?
 }

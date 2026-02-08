@@ -80,8 +80,7 @@ elseif(UNIX)
         LINK_FLAGS ${LINK_PATHS} # executable look for shared libraries in custom directory
     )
 endif()
-set_target_properties(${PROJECT_NAME}
-  PROPERTIES
+set_target_properties(${PROJECT_NAME} PROPERTIES
     # This option tells CMake to generate position-independent code (PIC). 
     # PIC code can be loaded and executed at any address in memory. 
     # This is necessary when building shared/dynamic libraries.
@@ -93,17 +92,17 @@ set_target_properties(${PROJECT_NAME}
     # This can improve the performance of the target by optimizing code across multiple functions.
     CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE ON
     # This option tells CMake to place the static library archive for the target in the specified directory.
-    ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib
+    ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib/$<0:>
     # This option tells CMake to place the shared library for the target in the specified directory.
-    LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib
+    LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib/$<0:>
     # This option tells CMake to place the runtime library for the target in the specified directory.
-    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib/$<0:>
     # This option tells CMake to place the program database (PDB) file for the target in the specified directory. 
     # The PDB file contains debugging information for the target.
-    CMAKE_PDB_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib
+    CMAKE_PDB_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib/$<0:>
     # This option tells CMake to place the compile-time PDB file for the target in the specified directory.
     # The compile-time PDB file contains debugging information that can be used to debug the target while it is being built.
-    CMAKE_COMPILE_PDB_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib
+    CMAKE_COMPILE_PDB_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib/$<0:>
     # These options format the output name.
     OUTPUT_NAME ${PROJECT_NAME}.${CMAKE_SYSTEM_NAME}.$<CONFIG>.${CMAKE_SYSTEM_PROCESSOR}
 )
