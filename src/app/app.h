@@ -28,7 +28,7 @@ public:
     void _enter_tree() override;
     void _exit_tree() override;
     void _physics_process(double delta) override;
-    void _input(const godot::Ref<godot::InputEvent> &event);
+    void _input(const godot::Ref<godot::InputEvent> &event) override;
     void _save_config();
     void _load_config();
     inline void _add_debug_text(godot::String str){ this->mDebugStr += str; }
